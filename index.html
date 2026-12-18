@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CourtLED Sync Scoreboard</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141923;
+      --panel-2: #1c2331;
+      --text: #f4f6fa;
+      --muted: #9aa5b8;
+      --accent: #f5b700;
+      --home: #5b2c83;
+      --away: #1f4e79;
+      --danger: #c93b3b;
+      --ok: #2e9e5b;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { font-weight: 700; letter-spacing: 0.04em; font-size: 15px; }
+    .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: #8ef0b5; border-color: rgba(46, 158, 91, 0.5); }
+    .badge.warn { color: #ffd466; border-color: rgba(245, 183, 0, 0.5); }
+
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    button { cursor: pointer; font-weight: 600; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); color: #111; border-color: transparent; }
+    button.danger { background: var(--danger); border-color: transparent; }
+    button.ok { background: var(--ok); border-color: transparent; }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      padding: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .team-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 6px solid var(--home);
+    }
+    .team-card.away { border-top-color: var(--away); }
+
+    .team-name { font-size: clamp(20px, 3vw, 34px); font-weight: 800; text-transform: uppercase; }
+    .score {
+      font-size: clamp(72px, 16vw, 180px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      justify-content: space-around;
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .meta-val { display: block; color: var(--text); font-size: 24px; font-weight: 700; text-align: center; }
+
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 220px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .clock {
+      font-size: clamp(44px, 7vw, 84px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .poss-row { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+    .poss-dot { width: 12px; height: 12px; border-radius: 50%; background: #333; display: inline-block; }
+    .poss-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+    .controls {
+      max-width: 1280px;
+      margin: 0 auto 24px;
+      padding: 0 16px;
+    }
+    .controls.hidden { display: none; }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .ctrl-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .ctrl-box h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .field-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .field-row label { font-size: 12px; color: var(--muted); min-width: 72px; }
+    .field-row input { flex: 1; min-width: 120px; }
+
+    .flash { animation: flashBuzzer 0.25s alternate 6; }
+    @keyframes flashBuzzer {
+      from { background: var(--bg); }
+      to { background: #4a1212; }
+    }
+
+    @media (max-width: 760px) {
+      .board { grid-template-columns: 1fr; }
+      .center-col { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">COURTLed // SYNC</div>
+    <div class="status-group">
+      <span id="roleBadge" class="badge">MODE</span>
+      <span id="syncBadge" class="badge warn">LOCAL ONLY</span>
+      <button id="toggleControlsBtn" type="button">Controls</button>
+      <button id="toggleSettingsBtn" type="button">Sync Setup</button>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <div class="team-card" id="homeCard">
+      <div class="team-name" id="homeNameDisplay">LAUREL EXPRESS</div>
+      <div class="score" id="homeScoreDisplay">0</div>
+      <div class="meta-row">
+        <div>FOULS<span class="meta-val" id="homeFoulsDisplay">0</span></div>
+        <div>TOL<span class="meta-val" id="homeTolDisplay">3</span></div>
+      </div>
+    </div>
+
+    <div class="center-col">
+      <div class="badge" id="periodDisplay">PERIOD 1</div>
+      <div class="clock" id="clockDisplay">12:00</div>
+      <div class="poss-row">
+        <span class="poss-dot" id="possHomeDot"></span>
+        <span>POSS</span>
+        <span class="poss-dot" id="possAwayDot"></span>
+      </div>
+      <div class="btn-row">
+        <button id="clockToggleBtn" class="ok" type="button">Start</button>
+        <button id="buzzerBtn" class="danger" type="button">Buzzer</button>
+      </div>
+    </div>
+
+    <div class="team-card away" id="awayCard">
+      <div class="team-name" id="awayNameDisplay">VISITOR</div>
+      <div class="score" id="awayScoreDisplay">0</div>
+      <div class="meta-row">
+        <div>FOULS<span class="meta-val" id="awayFoulsDisplay">0</span></div>
+        <div>TOL<span class="meta-val" id="awayTolDisplay">3</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controlsPanel">
+    <div class="ctrl-grid">
+      <div class="ctrl-box">
+        <h3>Home Scoring &amp; Stats</h3>
+        <div class="btn-row">
+          <button type="button" onclick="adjustScore('home', 1)">+1</button>
+          <button type="button" onclick="adjustScore('home', 2)">+2</button>
+          <button type="button" onclick="adjustScore('home', 3)">+3</button>
+          <button type="button" onclick="adjustScore('home', -1)">-1</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" onclick="adjustStat('homeFouls', 1)">+Foul</button>
+          <button type="button" onclick="adjustStat('homeFouls', -1)">-Foul</button>
+          <button type="button" onclick="adjustStat('homeTol', -1)">-TOL</button>
+          <button type="button" onclick="setPoss('home')">Poss Home</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <h3>Away Scoring &amp; Stats</h3>
+        <div class="btn-row">
+          <button type="button" onclick="adjustScore('away', 1)">+1</button>
+          <button type="button" onclick="adjustScore('away', 2)">+2</button>
+          <button type="button" onclick="adjustScore('away', 3)">+3</button>
+          <button type="button" onclick="adjustScore('away', -1)">-1</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" onclick="adjustStat('awayFouls', 1)">+Foul</button>
+          <button type="button" onclick="adjustStat('awayFouls', -1)">-Foul</button>
+          <button type="button" onclick="adjustStat('awayTol', -1)">-TOL</button>
+          <button type="button" onclick="setPoss('away')">Poss Away</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <h3>Clock, Period &amp; Undo</h3>
+        <div class="btn-row">
+          <button type="button" onclick="adjustPeriod(1)">Period +</button>
+          <button type="button" onclick="setClockSeconds(720)">12:00</button>
+          <button type="button" onclick="setClockSeconds(480)">8:00</button>
+          <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
+          <button type="button" onclick="adjustClockMs(1000)">+1s</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="undoLast()">Undo</button>
+          <button type="button" class="danger" onclick="resetGame()">Reset Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls hidden" id="settingsPanel">
+    <div class="ctrl-box">
+      <h3>Room &amp; Realtime Relay (Firebase RTDB REST)</h3>
+      <div class="field-row">
+        <label for="roomInput">Room ID</label>
+        <input id="roomInput" type="text" value="laurel-express" />
+      </div>
+      <div class="field-row">
+        <label for="dbUrlInput">RTDB Base URL</label>
+        <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+      </div>
+      <div class="field-row">
+        <label for="homeNameInput">Home Name</label>
+        <input id="homeNameInput" type="text" value="LAUREL EXPRESS" />
+        <label for="awayNameInput">Away Name</label>
+        <input id="awayNameInput" type="text" value="VISITOR" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ok" id="saveSyncBtn">Save &amp; Connect</button>
+        <button type="button" id="copyRemoteLinkBtn">Copy Remote URL</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var role = params.get("role") === "remote" ? "remote" : "display";
+      var roomParam = params.get("room");
+
+      var STORAGE_KEY = "courtled_sync_cfg_v1";
+      var cfg = {
+        room: roomParam || "laurel-express",
+        dbUrl: "",
+        homeName: "LAUREL EXPRESS",
+        awayName: "VISITOR"
+      };
+
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.room && !roomParam) cfg.room = saved.room;
+        if (saved.dbUrl) cfg.dbUrl = saved.dbUrl;
+        if (saved.homeName) cfg.homeName = saved.homeName;
+        if (saved.awayName) cfg.awayName = saved.awayName;
+      } catch (e) {}
+
+      var state = {
+        seq: 0,
+        homeScore: 0,
+        awayScore: 0,
+        homeFouls: 0,
+        awayFouls: 0,
+        homeTol: 3,
+        awayTol: 3,
+        period: 1,
+        clockMs: 12 * 60 * 1000,
+        clockRunning: false,
+        lastTick: Date.now(),
+        possession: "home",
+        buzzerSeq: 0
+      };
+
+      var undoStack = [];
+      var channel = null;
+      if (typeof BroadcastChannel !== "undefined") {
+        channel = new BroadcastChannel("courtled_" + cfg.room);
+        channel.onmessage = function (ev) {
+          if (ev.data && ev.data.type === "state") applyRemoteState(ev.data.state);
+        };
+      }
+
+      function cloneState() {
+        return JSON.parse(JSON.stringify(state));
+      }
+
+      function pushUndo() {
+        undoStack.push(cloneState());
+        if (undoStack.length > 20) undoStack.shift();
+      }
+
+      function formatClock(ms) {
+        var clamped = Math.max(0, ms);
+        var totalSec = Math.floor(clamped / 1000);
+        if (totalSec < 60) {
+          return (clamped / 1000).toFixed(1);
+        }
+        var mins = Math.floor(totalSec / 60);
+        var secs = totalSec % 60;
+        return mins + ":" + (secs < 10 ? "0" : "") + secs;
+      }
+
+      function playBuzzer() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.value = 165;
+          gain.gain.value = 0.25;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(function () { osc.stop(); ctx.close(); }, 900);
+        } catch (e) {}
+        var board = document.getElementById("board");
+        board.classList.remove("flash");
+        void board.offsetWidth;
+        board.classList.add("flash");
+      }
+
+      function render() {
+        document.getElementById("roleBadge").textContent = role.toUpperCase();
+        document.getElementById("homeNameDisplay").textContent = cfg.homeName;
+        document.getElementById("awayNameDisplay").textContent = cfg.awayName;
+        document.getElementById("homeScoreDisplay").textContent = state.homeScore;
+        document.getElementById("awayScoreDisplay").textContent = state.awayScore;
+        document.getElementById("homeFoulsDisplay").textContent = state.homeFouls;
+        document.getElementById("awayFoulsDisplay").textContent = state.awayFouls;
+        document.getElementById("homeTolDisplay").textContent = state.homeTol;
+        document.getElementById("awayTolDisplay").textContent = state.awayTol;
+        document.getElementById("periodDisplay").textContent = "PERIOD " + state.period;
+        document.getElementById("clockDisplay").textContent = formatClock(state.clockMs);
+
+        var tBtn = document.getElementById("clockToggleBtn");
+        tBtn.textContent = state.clockRunning ? "Pause" : "Start";
+        tBtn.className = state.clockRunning ? "primary" : "ok";
+
+        document.getElementById("possHomeDot").className = "poss-dot" + (state.possession === "home" ? " active" : "");
+        document.getElementById("possAwayDot").className = "poss-dot" + (state.possession === "away" ? " active" : "");
+      }
+
+      var lastSeenBuzzer = 0;
+      function applyRemoteState(incoming) {
+        if (!incoming || typeof incoming.seq !== "number") return;
+        if (incoming.seq <= state.seq) return;
+        state = incoming;
+        if (state.buzzerSeq > lastSeenBuzzer) {
+          lastSeenBuzzer = state.buzzerSeq;
+          playBuzzer();
+        }
+        render();
+      }
+
+      function pushState() {
+        state.seq += 1;
+        state.lastTick = Date.now();
+        render();
+        if (channel) channel.postMessage({ type: "state", state: cloneState() });
+
+        if (cfg.dbUrl) {
+          var base = cfg.dbUrl.replace(/\/+$/, "");
+          var url = base + "/rooms/" + encodeURIComponent(cfg.room) + ".json";
+          fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          }).then(function (res) {
+            var badge = document.getElementById("syncBadge");
+            badge.textContent = res.ok ? "5G SYNCED" : "SYNC ERR";
+            badge.className = "badge " + (res.ok ? "ok" : "warn");
+          }).catch(function () {
+            var badge = document.getElementById("syncBadge");
+            badge.textContent = "OFFLINE QUEUE";
+            badge.className = "badge warn";
+          });
+        }
+      }
+
+      window.adjustScore = function (side, delta) {
+        pushUndo();
+        if (side === "home") state.homeScore = Math.max(0, state.homeScore + delta);
+        else state.awayScore = Math.max(0, state.awayScore + delta);
+        pushState();
+      };
+
+      window.adjustStat = function (key, delta) {
+        pushUndo();
+        state[key] = Math.max(0, state[key] + delta);
+        pushState();
+      };
+
+      window.setPoss = function (side) {
+        pushUndo();
+        state.possession = side;
+        pushState();
+      };
+
+      window.adjustPeriod = function (delta) {
+        pushUndo();
+        state.period = Math.max(1, state.period + delta);
+        pushState();
+      };
+
+      window.setClockSeconds = function (sec) {
+        pushUndo();
+        state.clockRunning = false;
+        state.clockMs = sec * 1000;
+        pushState();
+      };
+
+      window.adjustClockMs = function (deltaMs) {
+        pushUndo();
+        state.clockMs = Math.max(0, state.clockMs + deltaMs);
+        pushState();
+      };
+
+      window.undoLast = function () {
+        if (!undoStack.length) return;
+        var prevSeq = state.seq;
+        state = undoStack.pop();
+        state.seq = prevSeq;
+        pushState();
+      };
+
+      window.resetGame = function () {
+        pushUndo();
+        state.homeScore = 0;
+        state.awayScore = 0;
+        state.homeFouls = 0;
+        state.awayFouls = 0;
+        state.homeTol = 3;
+        state.awayTol = 3;
+        state.period = 1;
+        state.clockRunning = false;
+        state.clockMs = 12 * 60 * 1000;
+        pushState();
+      };
+
+      document.getElementById("clockToggleBtn").onclick = function () {
+        pushUndo();
+        state.clockRunning = !state.clockRunning;
+        state.lastTick = Date.now();
+        pushState();
+      };
+
+      document.getElementById("buzzerBtn").onclick = function () {
+        state.buzzerSeq += 1;
+        playBuzzer();
+        pushState();
+      };
+
+      document.getElementById("toggleControlsBtn").onclick = function () {
+        document.getElementById("controlsPanel").classList.toggle("hidden");
+      };
+
+      document.getElementById("toggleSettingsBtn").onclick = function () {
+        document.getElementById("settingsPanel").classList.toggle("hidden");
+      };
+
+      document.getElementById("roomInput").value = cfg.room;
+      document.getElementById("dbUrlInput").value = cfg.dbUrl;
+      document.getElementById("homeNameInput").value = cfg.homeName;
+      document.getElementById("awayNameInput").value = cfg.awayName;
+
+      document.getElementById("saveSyncBtn").onclick = function () {
+        cfg.room = document.getElementById("roomInput").value.trim() || "laurel-express";
+        cfg.dbUrl = document.getElementById("dbUrlInput").value.trim();
+        cfg.homeName = document.getElementById("homeNameInput").value.trim() || "HOME";
+        cfg.awayName = document.getElementById("awayNameInput").value.trim() || "AWAY";
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        document.getElementById("settingsPanel").classList.add("hidden");
+        render();
+        pushState();
+      };
+
+      document.getElementById("copyRemoteLinkBtn").onclick = function () {
+        var base = window.location.origin + window.location.pathname;
+        var link = base + "?role=remote&room=" + encodeURIComponent(cfg.room);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link);
+        }
+        alert("Remote URL:\n" + link);
+      };
+
+      setInterval(function () {
+        if (!state.clockRunning) return;
+        var now = Date.now();
+        var elapsed = now - state.lastTick;
+        state.lastTick = now;
+        state.clockMs = Math.max(0, state.clockMs - elapsed);
+        if (state.clockMs === 0) {
+          state.clockRunning = false;
+          state.buzzerSeq += 1;
+          playBuzzer();
+          pushState();
+        } else {
+          render();
+        }
+      }, 100);
+
+      setInterval(function () {
+        if (!cfg.dbUrl) return;
+        var base = cfg.dbUrl.replace(/\/+$/, "");
+        var url = base + "/rooms/" + encodeURIComponent(cfg.room) + ".json";
+        fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+          var badge = document.getElementById("syncBadge");
+          badge.textContent = "5G SYNCED";
+          badge.className = "badge ok";
+          if (data) applyRemoteState(data);
+        }).catch(function () {});
+      }, 600);
+
+      if (role === "remote") {
+        document.getElementById("controlsPanel").classList.remove("hidden");
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
