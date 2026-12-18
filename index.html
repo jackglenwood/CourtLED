@@ -21,7 +21,13 @@
       --border: rgba(255, 255, 255, 0.12);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -114,111 +120,147 @@
       gap: 10px;
     }
 
-    .board {
+    /* Top Clock Header */
+    .clock-header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 92px;
+    }
+
+    .period-pill {
+      font-size: clamp(22px, 3.8vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 8px 20px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clock-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .clock {
+      font-size: clamp(64px, 13vw, 156px);
+      font-weight: 900;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .clock.running { color: #8ef0b5; }
+
+    .clock-state {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Main Arena: Home | Big Possession Arrow | Away */
+    .arena {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.15fr 0.9fr 1.15fr;
+      grid-template-columns: 1fr auto 1fr;
       gap: 10px;
       min-height: 0;
+      align-items: stretch;
     }
 
     .team-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      border-top: 8px solid var(--home);
+      border-radius: 18px;
+      border-top: 10px solid var(--home);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      cursor: pointer;
       position: relative;
+      touch-action: none;
+      cursor: ns-resize;
+      transition: background 0.12s ease, transform 0.12s ease;
     }
     .team-card.away { border-top-color: var(--away); }
-    .team-card:active { background: #171e2c; }
+    .team-card.swipe-up { background: rgba(46, 158, 91, 0.22); transform: translateY(-6px); }
+    .team-card.swipe-down { background: rgba(201, 59, 59, 0.22); transform: translateY(6px); }
 
     .team-name {
-      font-size: clamp(20px, 3.2vw, 40px);
+      font-size: clamp(22px, 3.6vw, 44px);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       text-align: center;
-      line-height: 1.1;
-    }
-    .score {
-      font-size: clamp(110px, 24vw, 280px);
-      font-weight: 900;
-      line-height: 0.92;
-      font-variant-numeric: tabular-nums;
-      margin: 6px 0;
-    }
-    .tap-hint {
-      position: absolute;
-      bottom: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      opacity: 0.65;
+      line-height: 1.05;
+      pointer-events: none;
     }
 
-    .center-col {
+    .score {
+      font-size: clamp(136px, 30vw, 340px);
+      font-weight: 900;
+      line-height: 0.9;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+      pointer-events: none;
+    }
+
+    .swipe-hint {
+      position: absolute;
+      bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .poss-giant {
+      width: clamp(86px, 12vw, 156px);
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 12px;
-    }
-
-    .period-pill {
-      font-size: clamp(18px, 2.6vw, 32px);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 6px 18px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+      gap: 6px;
       cursor: pointer;
+      padding: 8px;
+      touch-action: manipulation;
     }
+    .poss-giant:active { background: var(--panel-2); }
 
-    .clock {
-      font-size: clamp(54px, 9.5vw, 128px);
-      font-weight: 900;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
+    .poss-arrow-big {
+      font-size: clamp(64px, 10vw, 128px);
+      line-height: 0.85;
       color: var(--accent);
-      letter-spacing: 0.02em;
-      cursor: pointer;
+      font-weight: 900;
     }
-
-    .poss-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+    .poss-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--muted);
     }
-    .poss-arrow {
-      font-size: 20px;
-      color: #3a4457;
-      line-height: 1;
-    }
-    .poss-arrow.active { color: var(--accent); }
-
-    .center-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .center-btns button { padding: 10px 18px; font-size: 15px; }
 
     /* Compact Floating Corner Controls */
     .corner-bar {
@@ -229,20 +271,20 @@
       align-items: center;
       gap: 6px;
       z-index: 20;
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .corner-bar button {
       padding: 7px 11px;
       font-size: 12px;
       border-radius: 999px;
-      background: rgba(20, 26, 38, 0.9);
+      background: rgba(20, 26, 38, 0.92);
     }
     .status-pill {
       padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
       border-radius: 999px;
-      background: rgba(20, 26, 38, 0.9);
+      background: rgba(20, 26, 38, 0.92);
       border: 1px solid var(--border);
       color: var(--muted);
     }
@@ -292,10 +334,11 @@
       to { background: #4a1212; }
     }
 
-    @media (max-width: 680px) {
-      .board { grid-template-columns: 1fr; }
-      .center-col { order: -1; padding: 10px; }
-      .score { font-size: clamp(82px, 22vw, 140px); }
+    @media (max-width: 720px) {
+      .arena { grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; }
+      .poss-giant { width: 100%; flex-direction: row; padding: 6px 14px; gap: 14px; }
+      .poss-arrow-big { font-size: 44px; }
+      .score { font-size: clamp(92px, 24vw, 156px); }
       .role-cards { grid-template-columns: 1fr; }
     }
   </style>
@@ -311,7 +354,7 @@
       <div class="role-cards">
         <div class="role-card selected" id="pickDisplay" onclick="selectSetupRole('display')">
           <strong>Display (iPad)</strong>
-          <span>Tap score for +1, big clock &amp; possession</span>
+          <span>Swipe score, tap clock, big possession arrow</span>
         </div>
         <div class="role-card" id="pickRemote" onclick="selectSetupRole('remote')">
           <strong>Remote (Phone)</strong>
@@ -339,7 +382,7 @@
       </div>
 
       <div class="field-stack">
-        <label for="setupDbUrl">Sync Database URL (optional — Firebase RTDB)</label>
+        <label for="setupDbUrl">Sync Database URL (optional - Firebase RTDB)</label>
         <input id="setupDbUrl" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
       </div>
 
@@ -351,31 +394,31 @@
 
   <!-- FULL-SCREEN SCOREBOARD -->
   <div id="appShell" class="hidden">
-    <div class="board" id="board">
-      <div class="team-card" onclick="handleScoreTap('home')">
+    <div class="clock-header" id="clockHeader">
+      <div class="period-pill" id="segmentDisplay" onclick="cycleSegment()">H1</div>
+      <div class="clock-wrap" onclick="toggleClock()">
+        <div class="clock" id="clockDisplay">12:00</div>
+        <div class="clock-state" id="clockStateLabel">TAP TO START</div>
+      </div>
+      <div style="width: 78px; visibility: hidden;" aria-hidden="true">H1</div>
+    </div>
+
+    <div class="arena">
+      <div class="team-card" id="homeCard" data-side="home">
         <div class="team-name" id="homeNameDisplay">LAUREL EXPRESS</div>
         <div class="score" id="homeScoreDisplay">0</div>
-        <div class="tap-hint">Tap +1</div>
+        <div class="swipe-hint">Swipe Up +1 / Down -1</div>
       </div>
 
-      <div class="center-col">
-        <div class="period-pill" id="segmentDisplay" onclick="cycleSegment()">H1</div>
-        <div class="clock" id="clockDisplay" onclick="toggleClock()">12:00</div>
-        <div class="poss-bar" onclick="togglePoss()">
-          <span class="poss-arrow" id="possHomeArrow">&#9664;</span>
-          <span>POSS</span>
-          <span class="poss-arrow" id="possAwayArrow">&#9654;</span>
-        </div>
-        <div class="center-btns">
-          <button id="clockToggleBtn" class="ok" type="button" onclick="toggleClock()">Start</button>
-          <button id="buzzerBtn" class="danger" type="button" onclick="triggerBuzzer()">Buzzer</button>
-        </div>
+      <div class="poss-giant" id="possBtn" onclick="togglePoss()" title="Tap to flip possession">
+        <span class="poss-label">POSS</span>
+        <span class="poss-arrow-big" id="possArrowBig">&#9664;</span>
       </div>
 
-      <div class="team-card away" onclick="handleScoreTap('away')">
+      <div class="team-card away" id="awayCard" data-side="away">
         <div class="team-name" id="awayNameDisplay">VISITOR</div>
         <div class="score" id="awayScoreDisplay">0</div>
-        <div class="tap-hint">Tap +1</div>
+        <div class="swipe-hint">Swipe Up +1 / Down -1</div>
       </div>
     </div>
 
@@ -480,7 +523,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "courtled_scrimmage_v3";
+      var STORAGE_KEY = "courtled_scrimmage_v4";
       var cfg = {
         role: "display",
         room: "",
@@ -640,25 +683,11 @@
         return mins + ":" + (secs < 10 ? "0" : "") + secs;
       }
 
-      function playBuzzer() {
-        try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          var ctx = new AudioCtx();
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.value = 165;
-          gain.gain.value = 0.25;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          setTimeout(function () { osc.stop(); ctx.close(); }, 900);
-        } catch (e) {}
-        var board = document.getElementById("board");
-        board.classList.remove("flash");
-        void board.offsetWidth;
-        board.classList.add("flash");
+      function flashHeader() {
+        var header = document.getElementById("clockHeader");
+        header.classList.remove("flash");
+        void header.offsetWidth;
+        header.classList.add("flash");
       }
 
       function render() {
@@ -669,15 +698,15 @@
         document.getElementById("homeScoreDisplay").textContent = state.homeScore;
         document.getElementById("awayScoreDisplay").textContent = state.awayScore;
         document.getElementById("segmentDisplay").textContent = segmentLabel();
-        document.getElementById("clockDisplay").textContent = formatClock(state.clockMs);
+
+        var clockEl = document.getElementById("clockDisplay");
+        clockEl.textContent = formatClock(state.clockMs);
+        clockEl.className = "clock" + (state.clockRunning ? " running" : "");
+        document.getElementById("clockStateLabel").textContent = state.clockRunning ? "RUNNING - TAP TO PAUSE" : "PAUSED - TAP TO START";
         document.getElementById("roomBadge").textContent = cfg.room;
 
-        var tBtn = document.getElementById("clockToggleBtn");
-        tBtn.textContent = state.clockRunning ? "Pause" : "Start";
-        tBtn.className = state.clockRunning ? "primary" : "ok";
-
-        document.getElementById("possHomeArrow").className = "poss-arrow" + (state.possession === "home" ? " active" : "");
-        document.getElementById("possAwayArrow").className = "poss-arrow" + (state.possession === "away" ? " active" : "");
+        var arrowEl = document.getElementById("possArrowBig");
+        arrowEl.innerHTML = state.possession === "away" ? "&#9654;" : "&#9664;";
       }
 
       function applyRemoteState(incoming) {
@@ -687,7 +716,7 @@
         if (state.format) cfg.format = state.format;
         if (state.buzzerSeq > lastSeenBuzzer) {
           lastSeenBuzzer = state.buzzerSeq;
-          playBuzzer();
+          flashHeader();
         }
         render();
       }
@@ -717,9 +746,72 @@
         }
       }
 
-      window.handleScoreTap = function (side) {
-        adjustScore(side, 1);
-      };
+      function bindSwipeCard(cardEl) {
+        var side = cardEl.getAttribute("data-side");
+        var startY = null;
+        var triggered = false;
+        var threshold = 48;
+
+        function clearFeedback() {
+          cardEl.classList.remove("swipe-up");
+          cardEl.classList.remove("swipe-down");
+        }
+
+        cardEl.addEventListener("touchstart", function (e) {
+          if (!e.touches || !e.touches.length) return;
+          startY = e.touches[0].clientY;
+          triggered = false;
+        }, { passive: true });
+
+        cardEl.addEventListener("touchmove", function (e) {
+          if (startY === null || !e.touches || !e.touches.length) return;
+          var dy = e.touches[0].clientY - startY;
+          clearFeedback();
+          if (dy < -20) cardEl.classList.add("swipe-up");
+          else if (dy > 20) cardEl.classList.add("swipe-down");
+
+          if (!triggered && Math.abs(dy) >= threshold) {
+            triggered = true;
+            adjustScore(side, dy < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        cardEl.addEventListener("touchend", function () {
+          startY = null;
+          triggered = false;
+          clearFeedback();
+        });
+
+        cardEl.addEventListener("touchcancel", function () {
+          startY = null;
+          triggered = false;
+          clearFeedback();
+        });
+
+        /* Desktop/mouse fallback: drag up/down */
+        cardEl.addEventListener("mousedown", function (e) {
+          startY = e.clientY;
+          triggered = false;
+        });
+        window.addEventListener("mousemove", function (e) {
+          if (startY === null || triggered) return;
+          var dy = e.clientY - startY;
+          if (Math.abs(dy) >= threshold) {
+            triggered = true;
+            adjustScore(side, dy < 0 ? 1 : -1);
+            clearFeedback();
+            startY = null;
+          }
+        });
+        window.addEventListener("mouseup", function () {
+          startY = null;
+          triggered = false;
+          clearFeedback();
+        });
+      }
+
+      bindSwipeCard(document.getElementById("homeCard"));
+      bindSwipeCard(document.getElementById("awayCard"));
 
       window.adjustScore = function (side, delta) {
         pushUndo();
@@ -757,11 +849,6 @@
       window.adjustClockMs = function (deltaMs) {
         pushUndo();
         state.clockMs = Math.max(0, state.clockMs + deltaMs);
-        pushState();
-      };
-      window.triggerBuzzer = function () {
-        state.buzzerSeq += 1;
-        playBuzzer();
         pushState();
       };
       window.undoLast = function () {
@@ -807,7 +894,7 @@
         if (state.clockMs === 0) {
           state.clockRunning = false;
           state.buzzerSeq += 1;
-          playBuzzer();
+          flashHeader();
           pushState();
         } else {
           render();
