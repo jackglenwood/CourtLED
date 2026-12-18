@@ -30,6 +30,75 @@
       min-height: 100%;
     }
 
+    .hidden { display: none !important; }
+
+    button, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    button { cursor: pointer; font-weight: 600; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); color: #111; border-color: transparent; }
+    button.danger { background: var(--danger); border-color: transparent; }
+    button.ok { background: var(--ok); border-color: transparent; }
+
+    /* Setup / Role Picker Screen */
+    .setup-screen {
+      max-width: 560px;
+      margin: 48px auto;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+    }
+    .setup-screen h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: 0.04em; }
+    .setup-screen p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .role-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .role-card {
+      padding: 18px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--panel-2);
+      cursor: pointer;
+    }
+    .role-card.selected {
+      border-color: var(--accent);
+      background: rgba(245, 183, 0, 0.12);
+    }
+    .role-card strong { display: block; font-size: 17px; margin-bottom: 4px; }
+    .role-card span { font-size: 12px; color: var(--muted); }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .code-value {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+    }
+    .field-stack { display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 14px; }
+    .field-stack label { font-size: 12px; color: var(--muted); }
+    .field-stack input { width: 100%; }
+
+    /* Top Bar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -40,10 +109,8 @@
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
-
     .brand { font-weight: 700; letter-spacing: 0.04em; font-size: 15px; }
     .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-
     .badge {
       padding: 4px 9px;
       border-radius: 999px;
@@ -53,22 +120,9 @@
     }
     .badge.ok { color: #8ef0b5; border-color: rgba(46, 158, 91, 0.5); }
     .badge.warn { color: #ffd466; border-color: rgba(245, 183, 0, 0.5); }
+    .badge.code { color: var(--accent); font-weight: 700; letter-spacing: 0.08em; }
 
-    button, input, select {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-    }
-
-    button { cursor: pointer; font-weight: 600; }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--accent); color: #111; border-color: transparent; }
-    button.danger { background: var(--danger); border-color: transparent; }
-    button.ok { background: var(--ok); border-color: transparent; }
-
+    /* Scoreboard */
     .board {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -77,7 +131,6 @@
       max-width: 1280px;
       margin: 0 auto;
     }
-
     .team-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -90,7 +143,6 @@
       border-top: 6px solid var(--home);
     }
     .team-card.away { border-top-color: var(--away); }
-
     .team-name { font-size: clamp(20px, 3vw, 34px); font-weight: 800; text-transform: uppercase; }
     .score {
       font-size: clamp(72px, 16vw, 180px);
@@ -99,7 +151,6 @@
       font-variant-numeric: tabular-nums;
       margin: 10px 0;
     }
-
     .meta-row {
       display: flex;
       gap: 16px;
@@ -123,7 +174,6 @@
       border-radius: 14px;
       padding: 16px;
     }
-
     .clock {
       font-size: clamp(44px, 7vw, 84px);
       font-weight: 900;
@@ -131,7 +181,6 @@
       color: var(--accent);
       letter-spacing: 0.03em;
     }
-
     .poss-row { display: flex; gap: 10px; align-items: center; font-size: 13px; }
     .poss-dot { width: 12px; height: 12px; border-radius: 50%; background: #333; display: inline-block; }
     .poss-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
@@ -141,14 +190,11 @@
       margin: 0 auto 24px;
       padding: 0 16px;
     }
-    .controls.hidden { display: none; }
-
     .ctrl-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
     }
-
     .ctrl-box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -170,150 +216,210 @@
     @media (max-width: 760px) {
       .board { grid-template-columns: 1fr; }
       .center-col { order: -1; }
+      .role-cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">COURTLed // SYNC</div>
-    <div class="status-group">
-      <span id="roleBadge" class="badge">MODE</span>
-      <span id="syncBadge" class="badge warn">LOCAL ONLY</span>
-      <button id="toggleControlsBtn" type="button">Controls</button>
-      <button id="toggleSettingsBtn" type="button">Sync Setup</button>
+
+  <!-- SETUP / ROLE PICKER -->
+  <div id="setupScreen" class="setup-screen">
+    <h1>COURTLED SYNC</h1>
+    <p>Choose how this device will be used for today's game.</p>
+
+    <div class="role-cards">
+      <div class="role-card selected" id="pickDisplay" onclick="selectSetupRole('display')">
+        <strong>Display (iPad)</strong>
+        <span>Full scoreboard + table controls + generates room code</span>
+      </div>
+      <div class="role-card" id="pickRemote" onclick="selectSetupRole('remote')">
+        <strong>Remote (Phone)</strong>
+        <span>Enter the code shown on the iPad to control the score</span>
+      </div>
+    </div>
+
+    <div id="displayCodeBox" class="code-box">
+      <div style="font-size:12px; color:var(--muted);">UNIQUE ROOM CODE (enter this on your phone)</div>
+      <div id="generatedCodeText" class="code-value">A7K4-9P</div>
+      <button type="button" onclick="rollNewCode()">Generate New Code</button>
+    </div>
+
+    <div id="remoteCodeBox" class="field-stack hidden">
+      <label for="remoteCodeInput">Enter Room Code from Display iPad</label>
+      <input id="remoteCodeInput" type="text" placeholder="e.g. A7K4-9P" style="text-transform:uppercase; font-size:20px; text-align:center; letter-spacing:0.1em;" />
+    </div>
+
+    <div class="field-stack">
+      <label for="setupDbUrl">Sync Database URL (optional — Firebase RTDB base URL)</label>
+      <input id="setupDbUrl" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+    </div>
+
+    <div class="btn-row" style="justify-content:center; margin-top:20px;">
+      <button type="button" class="primary" style="width:100%; padding:14px; font-size:16px;" onclick="launchApp()">Launch Scoreboard</button>
     </div>
   </div>
 
-  <div class="board" id="board">
-    <div class="team-card" id="homeCard">
-      <div class="team-name" id="homeNameDisplay">LAUREL EXPRESS</div>
-      <div class="score" id="homeScoreDisplay">0</div>
-      <div class="meta-row">
-        <div>FOULS<span class="meta-val" id="homeFoulsDisplay">0</span></div>
-        <div>TOL<span class="meta-val" id="homeTolDisplay">3</span></div>
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden">
+    <div class="topbar">
+      <div class="brand">COURTLED // SYNC</div>
+      <div class="status-group">
+        <span id="roleBadge" class="badge">MODE</span>
+        <span id="roomBadge" class="badge code">CODE</span>
+        <span id="syncBadge" class="badge warn">LOCAL ONLY</span>
+        <button id="toggleControlsBtn" type="button">Controls</button>
+        <button id="toggleSettingsBtn" type="button">Names / Sync</button>
+        <button id="changeRoleBtn" type="button">Switch Role</button>
       </div>
     </div>
 
-    <div class="center-col">
-      <div class="badge" id="periodDisplay">PERIOD 1</div>
-      <div class="clock" id="clockDisplay">12:00</div>
-      <div class="poss-row">
-        <span class="poss-dot" id="possHomeDot"></span>
-        <span>POSS</span>
-        <span class="poss-dot" id="possAwayDot"></span>
+    <div class="board" id="board">
+      <div class="team-card">
+        <div class="team-name" id="homeNameDisplay">LAUREL EXPRESS</div>
+        <div class="score" id="homeScoreDisplay">0</div>
+        <div class="meta-row">
+          <div>FOULS<span class="meta-val" id="homeFoulsDisplay">0</span></div>
+          <div>TOL<span class="meta-val" id="homeTolDisplay">3</span></div>
+        </div>
       </div>
-      <div class="btn-row">
-        <button id="clockToggleBtn" class="ok" type="button">Start</button>
-        <button id="buzzerBtn" class="danger" type="button">Buzzer</button>
+
+      <div class="center-col">
+        <div class="badge" id="periodDisplay">PERIOD 1</div>
+        <div class="clock" id="clockDisplay">12:00</div>
+        <div class="poss-row">
+          <span class="poss-dot" id="possHomeDot"></span>
+          <span>POSS</span>
+          <span class="poss-dot" id="possAwayDot"></span>
+        </div>
+        <div class="btn-row">
+          <button id="clockToggleBtn" class="ok" type="button">Start</button>
+          <button id="buzzerBtn" class="danger" type="button">Buzzer</button>
+        </div>
+      </div>
+
+      <div class="team-card away">
+        <div class="team-name" id="awayNameDisplay">VISITOR</div>
+        <div class="score" id="awayScoreDisplay">0</div>
+        <div class="meta-row">
+          <div>FOULS<span class="meta-val" id="awayFoulsDisplay">0</span></div>
+          <div>TOL<span class="meta-val" id="awayTolDisplay">3</span></div>
+        </div>
       </div>
     </div>
 
-    <div class="team-card away" id="awayCard">
-      <div class="team-name" id="awayNameDisplay">VISITOR</div>
-      <div class="score" id="awayScoreDisplay">0</div>
-      <div class="meta-row">
-        <div>FOULS<span class="meta-val" id="awayFoulsDisplay">0</span></div>
-        <div>TOL<span class="meta-val" id="awayTolDisplay">3</span></div>
+    <div class="controls" id="controlsPanel">
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <h3>Home Scoring &amp; Stats</h3>
+          <div class="btn-row">
+            <button type="button" onclick="adjustScore('home', 1)">+1</button>
+            <button type="button" onclick="adjustScore('home', 2)">+2</button>
+            <button type="button" onclick="adjustScore('home', 3)">+3</button>
+            <button type="button" onclick="adjustScore('home', -1)">-1</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" onclick="adjustStat('homeFouls', 1)">+Foul</button>
+            <button type="button" onclick="adjustStat('homeFouls', -1)">-Foul</button>
+            <button type="button" onclick="adjustStat('homeTol', -1)">-TOL</button>
+            <button type="button" onclick="setPoss('home')">Poss Home</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h3>Away Scoring &amp; Stats</h3>
+          <div class="btn-row">
+            <button type="button" onclick="adjustScore('away', 1)">+1</button>
+            <button type="button" onclick="adjustScore('away', 2)">+2</button>
+            <button type="button" onclick="adjustScore('away', 3)">+3</button>
+            <button type="button" onclick="adjustScore('away', -1)">-1</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" onclick="adjustStat('awayFouls', 1)">+Foul</button>
+            <button type="button" onclick="adjustStat('awayFouls', -1)">-Foul</button>
+            <button type="button" onclick="adjustStat('awayTol', -1)">-TOL</button>
+            <button type="button" onclick="setPoss('away')">Poss Away</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h3>Clock, Period &amp; Undo</h3>
+          <div class="btn-row">
+            <button type="button" onclick="adjustPeriod(1)">Period +</button>
+            <button type="button" onclick="setClockSeconds(720)">12:00</button>
+            <button type="button" onclick="setClockSeconds(480)">8:00</button>
+            <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
+            <button type="button" onclick="adjustClockMs(1000)">+1s</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" onclick="undoLast()">Undo</button>
+            <button type="button" class="danger" onclick="resetGame()">Reset Game</button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="controls" id="controlsPanel">
-    <div class="ctrl-grid">
+    <div class="controls hidden" id="settingsPanel">
       <div class="ctrl-box">
-        <h3>Home Scoring &amp; Stats</h3>
-        <div class="btn-row">
-          <button type="button" onclick="adjustScore('home', 1)">+1</button>
-          <button type="button" onclick="adjustScore('home', 2)">+2</button>
-          <button type="button" onclick="adjustScore('home', 3)">+3</button>
-          <button type="button" onclick="adjustScore('home', -1)">-1</button>
+        <h3>Team Names &amp; Room Settings</h3>
+        <div class="field-row">
+          <label for="roomInput">Room Code</label>
+          <input id="roomInput" type="text" style="text-transform:uppercase;" />
+          <button type="button" onclick="rollNewCodeInApp()">New Code</button>
+        </div>
+        <div class="field-row">
+          <label for="dbUrlInput">RTDB Base URL</label>
+          <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+        </div>
+        <div class="field-row">
+          <label for="homeNameInput">Home Name</label>
+          <input id="homeNameInput" type="text" />
+          <label for="awayNameInput">Away Name</label>
+          <input id="awayNameInput" type="text" />
         </div>
         <div class="btn-row">
-          <button type="button" onclick="adjustStat('homeFouls', 1)">+Foul</button>
-          <button type="button" onclick="adjustStat('homeFouls', -1)">-Foul</button>
-          <button type="button" onclick="adjustStat('homeTol', -1)">-TOL</button>
-          <button type="button" onclick="setPoss('home')">Poss Home</button>
+          <button type="button" class="ok" id="saveSyncBtn">Save Settings</button>
         </div>
-      </div>
-
-      <div class="ctrl-box">
-        <h3>Away Scoring &amp; Stats</h3>
-        <div class="btn-row">
-          <button type="button" onclick="adjustScore('away', 1)">+1</button>
-          <button type="button" onclick="adjustScore('away', 2)">+2</button>
-          <button type="button" onclick="adjustScore('away', 3)">+3</button>
-          <button type="button" onclick="adjustScore('away', -1)">-1</button>
-        </div>
-        <div class="btn-row">
-          <button type="button" onclick="adjustStat('awayFouls', 1)">+Foul</button>
-          <button type="button" onclick="adjustStat('awayFouls', -1)">-Foul</button>
-          <button type="button" onclick="adjustStat('awayTol', -1)">-TOL</button>
-          <button type="button" onclick="setPoss('away')">Poss Away</button>
-        </div>
-      </div>
-
-      <div class="ctrl-box">
-        <h3>Clock, Period &amp; Undo</h3>
-        <div class="btn-row">
-          <button type="button" onclick="adjustPeriod(1)">Period +</button>
-          <button type="button" onclick="setClockSeconds(720)">12:00</button>
-          <button type="button" onclick="setClockSeconds(480)">8:00</button>
-          <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
-          <button type="button" onclick="adjustClockMs(1000)">+1s</button>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="primary" onclick="undoLast()">Undo</button>
-          <button type="button" class="danger" onclick="resetGame()">Reset Game</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="controls hidden" id="settingsPanel">
-    <div class="ctrl-box">
-      <h3>Room &amp; Realtime Relay (Firebase RTDB REST)</h3>
-      <div class="field-row">
-        <label for="roomInput">Room ID</label>
-        <input id="roomInput" type="text" value="laurel-express" />
-      </div>
-      <div class="field-row">
-        <label for="dbUrlInput">RTDB Base URL</label>
-        <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
-      </div>
-      <div class="field-row">
-        <label for="homeNameInput">Home Name</label>
-        <input id="homeNameInput" type="text" value="LAUREL EXPRESS" />
-        <label for="awayNameInput">Away Name</label>
-        <input id="awayNameInput" type="text" value="VISITOR" />
-      </div>
-      <div class="btn-row">
-        <button type="button" class="ok" id="saveSyncBtn">Save &amp; Connect</button>
-        <button type="button" id="copyRemoteLinkBtn">Copy Remote URL</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      var params = new URLSearchParams(window.location.search);
-      var role = params.get("role") === "remote" ? "remote" : "display";
-      var roomParam = params.get("room");
-
-      var STORAGE_KEY = "courtled_sync_cfg_v1";
+      var STORAGE_KEY = "courtled_sync_cfg_v2";
       var cfg = {
-        room: roomParam || "laurel-express",
+        role: "display",
+        room: "",
         dbUrl: "",
         homeName: "LAUREL EXPRESS",
         awayName: "VISITOR"
       };
 
+      function makeRoomCode() {
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var part1 = "";
+        var part2 = "";
+        for (var i = 0; i < 4; i++) {
+          part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        for (var j = 0; j < 2; j++) {
+          part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return part1 + "-" + part2;
+      }
+
       try {
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved.room && !roomParam) cfg.room = saved.room;
+        if (saved.role) cfg.role = saved.role;
+        if (saved.room) cfg.room = saved.room;
         if (saved.dbUrl) cfg.dbUrl = saved.dbUrl;
         if (saved.homeName) cfg.homeName = saved.homeName;
         if (saved.awayName) cfg.awayName = saved.awayName;
       } catch (e) {}
+
+      if (!cfg.room) cfg.room = makeRoomCode();
+
+      var selectedSetupRole = cfg.role;
+      var channel = null;
 
       var state = {
         seq: 0,
@@ -330,20 +436,83 @@
         possession: "home",
         buzzerSeq: 0
       };
-
       var undoStack = [];
-      var channel = null;
-      if (typeof BroadcastChannel !== "undefined") {
-        channel = new BroadcastChannel("courtled_" + cfg.room);
-        channel.onmessage = function (ev) {
-          if (ev.data && ev.data.type === "state") applyRemoteState(ev.data.state);
-        };
+      var lastSeenBuzzer = 0;
+
+      function saveCfg() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
       }
 
-      function cloneState() {
-        return JSON.parse(JSON.stringify(state));
+      function bindChannel() {
+        if (channel) { try { channel.close(); } catch (e) {} }
+        if (typeof BroadcastChannel !== "undefined") {
+          channel = new BroadcastChannel("courtled_" + cfg.room);
+          channel.onmessage = function (ev) {
+            if (ev.data && ev.data.type === "state") applyRemoteState(ev.data.state);
+          };
+        }
       }
 
+      window.selectSetupRole = function (r) {
+        selectedSetupRole = r;
+        document.getElementById("pickDisplay").className = "role-card" + (r === "display" ? " selected" : "");
+        document.getElementById("pickRemote").className = "role-card" + (r === "remote" ? " selected" : "");
+        document.getElementById("displayCodeBox").className = r === "display" ? "code-box" : "code-box hidden";
+        document.getElementById("remoteCodeBox").className = r === "remote" ? "field-stack" : "field-stack hidden";
+      };
+
+      window.rollNewCode = function () {
+        cfg.room = makeRoomCode();
+        document.getElementById("generatedCodeText").textContent = cfg.room;
+        saveCfg();
+      };
+
+      window.rollNewCodeInApp = function () {
+        cfg.room = makeRoomCode();
+        document.getElementById("roomInput").value = cfg.room;
+        saveCfg();
+        bindChannel();
+        render();
+        pushState();
+      };
+
+      window.launchApp = function () {
+        cfg.role = selectedSetupRole;
+        cfg.dbUrl = document.getElementById("setupDbUrl").value.trim();
+
+        if (cfg.role === "remote") {
+          var entered = document.getElementById("remoteCodeInput").value.trim().toUpperCase();
+          if (!entered) {
+            alert("Please enter the room code shown on the Display iPad.");
+            return;
+          }
+          cfg.room = entered;
+        }
+
+        saveCfg();
+        bindChannel();
+
+        document.getElementById("setupScreen").className = "setup-screen hidden";
+        document.getElementById("appShell").className = "";
+        document.getElementById("roomInput").value = cfg.room;
+        document.getElementById("dbUrlInput").value = cfg.dbUrl;
+        document.getElementById("homeNameInput").value = cfg.homeName;
+        document.getElementById("awayNameInput").value = cfg.awayName;
+
+        render();
+        if (cfg.role === "display") pushState();
+      };
+
+      function showSetup() {
+        document.getElementById("generatedCodeText").textContent = cfg.room;
+        document.getElementById("remoteCodeInput").value = cfg.room;
+        document.getElementById("setupDbUrl").value = cfg.dbUrl;
+        selectSetupRole(cfg.role);
+        document.getElementById("appShell").className = "hidden";
+        document.getElementById("setupScreen").className = "setup-screen";
+      }
+
+      function cloneState() { return JSON.parse(JSON.stringify(state)); }
       function pushUndo() {
         undoStack.push(cloneState());
         if (undoStack.length > 20) undoStack.shift();
@@ -352,9 +521,7 @@
       function formatClock(ms) {
         var clamped = Math.max(0, ms);
         var totalSec = Math.floor(clamped / 1000);
-        if (totalSec < 60) {
-          return (clamped / 1000).toFixed(1);
-        }
+        if (totalSec < 60) return (clamped / 1000).toFixed(1);
         var mins = Math.floor(totalSec / 60);
         var secs = totalSec % 60;
         return mins + ":" + (secs < 10 ? "0" : "") + secs;
@@ -382,7 +549,8 @@
       }
 
       function render() {
-        document.getElementById("roleBadge").textContent = role.toUpperCase();
+        document.getElementById("roleBadge").textContent = cfg.role.toUpperCase();
+        document.getElementById("roomBadge").textContent = "CODE: " + cfg.room;
         document.getElementById("homeNameDisplay").textContent = cfg.homeName;
         document.getElementById("awayNameDisplay").textContent = cfg.awayName;
         document.getElementById("homeScoreDisplay").textContent = state.homeScore;
@@ -402,7 +570,6 @@
         document.getElementById("possAwayDot").className = "poss-dot" + (state.possession === "away" ? " active" : "");
       }
 
-      var lastSeenBuzzer = 0;
       function applyRemoteState(incoming) {
         if (!incoming || typeof incoming.seq !== "number") return;
         if (incoming.seq <= state.seq) return;
@@ -445,38 +612,15 @@
         else state.awayScore = Math.max(0, state.awayScore + delta);
         pushState();
       };
-
       window.adjustStat = function (key, delta) {
         pushUndo();
         state[key] = Math.max(0, state[key] + delta);
         pushState();
       };
-
-      window.setPoss = function (side) {
-        pushUndo();
-        state.possession = side;
-        pushState();
-      };
-
-      window.adjustPeriod = function (delta) {
-        pushUndo();
-        state.period = Math.max(1, state.period + delta);
-        pushState();
-      };
-
-      window.setClockSeconds = function (sec) {
-        pushUndo();
-        state.clockRunning = false;
-        state.clockMs = sec * 1000;
-        pushState();
-      };
-
-      window.adjustClockMs = function (deltaMs) {
-        pushUndo();
-        state.clockMs = Math.max(0, state.clockMs + deltaMs);
-        pushState();
-      };
-
+      window.setPoss = function (side) { pushUndo(); state.possession = side; pushState(); };
+      window.adjustPeriod = function (delta) { pushUndo(); state.period = Math.max(1, state.period + delta); pushState(); };
+      window.setClockSeconds = function (sec) { pushUndo(); state.clockRunning = false; state.clockMs = sec * 1000; pushState(); };
+      window.adjustClockMs = function (deltaMs) { pushUndo(); state.clockMs = Math.max(0, state.clockMs + deltaMs); pushState(); };
       window.undoLast = function () {
         if (!undoStack.length) return;
         var prevSeq = state.seq;
@@ -484,17 +628,12 @@
         state.seq = prevSeq;
         pushState();
       };
-
       window.resetGame = function () {
         pushUndo();
-        state.homeScore = 0;
-        state.awayScore = 0;
-        state.homeFouls = 0;
-        state.awayFouls = 0;
-        state.homeTol = 3;
-        state.awayTol = 3;
-        state.period = 1;
-        state.clockRunning = false;
+        state.homeScore = 0; state.awayScore = 0;
+        state.homeFouls = 0; state.awayFouls = 0;
+        state.homeTol = 3; state.awayTol = 3;
+        state.period = 1; state.clockRunning = false;
         state.clockMs = 12 * 60 * 1000;
         pushState();
       };
@@ -505,44 +644,30 @@
         state.lastTick = Date.now();
         pushState();
       };
-
       document.getElementById("buzzerBtn").onclick = function () {
         state.buzzerSeq += 1;
         playBuzzer();
         pushState();
       };
-
       document.getElementById("toggleControlsBtn").onclick = function () {
         document.getElementById("controlsPanel").classList.toggle("hidden");
       };
-
       document.getElementById("toggleSettingsBtn").onclick = function () {
         document.getElementById("settingsPanel").classList.toggle("hidden");
       };
-
-      document.getElementById("roomInput").value = cfg.room;
-      document.getElementById("dbUrlInput").value = cfg.dbUrl;
-      document.getElementById("homeNameInput").value = cfg.homeName;
-      document.getElementById("awayNameInput").value = cfg.awayName;
+      document.getElementById("changeRoleBtn").onclick = showSetup;
 
       document.getElementById("saveSyncBtn").onclick = function () {
-        cfg.room = document.getElementById("roomInput").value.trim() || "laurel-express";
+        var newRoom = document.getElementById("roomInput").value.trim().toUpperCase();
+        if (newRoom) cfg.room = newRoom;
         cfg.dbUrl = document.getElementById("dbUrlInput").value.trim();
         cfg.homeName = document.getElementById("homeNameInput").value.trim() || "HOME";
         cfg.awayName = document.getElementById("awayNameInput").value.trim() || "AWAY";
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        saveCfg();
+        bindChannel();
         document.getElementById("settingsPanel").classList.add("hidden");
         render();
         pushState();
-      };
-
-      document.getElementById("copyRemoteLinkBtn").onclick = function () {
-        var base = window.location.origin + window.location.pathname;
-        var link = base + "?role=remote&room=" + encodeURIComponent(cfg.room);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(link);
-        }
-        alert("Remote URL:\n" + link);
       };
 
       setInterval(function () {
@@ -573,10 +698,7 @@
         }).catch(function () {});
       }, 600);
 
-      if (role === "remote") {
-        document.getElementById("controlsPanel").classList.remove("hidden");
-      }
-      render();
+      showSetup();
     })();
   </script>
 </body>
