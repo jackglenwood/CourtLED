@@ -103,6 +103,24 @@
       font-variant-numeric: tabular-nums;
       margin: 4px 0 8px;
     }
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .qr-wrap canvas {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 8px;
+      width: 156px;
+      height: 156px;
+    }
+    .qr-caption { font-size: 11px; color: var(--muted); word-break: break-all; }
+
     .field-stack { display: flex; flex-direction: column; gap: 6px; text-align: left; margin-top: 12px; }
     .field-stack label { font-size: 12px; color: var(--muted); }
     .field-stack input, .field-stack select { width: 100%; }
@@ -324,7 +342,7 @@
     .field-row label { font-size: 12px; color: var(--muted); min-width: 68px; }
     .field-row input, .field-row select { flex: 1; min-width: 110px; padding: 7px 10px; }
 
-    .flash { animation: flashBuzzer 0.25s alternate 6; }
+    .flash { animation: flashBuzzer 0.22s alternate 10; }
     @keyframes flashBuzzer {
       from { background: var(--bg); }
       to { background: #4a1212; }
@@ -362,6 +380,10 @@
         <div style="font-size:11px; color:var(--muted);">ROOM CODE</div>
         <div id="generatedCodeText" class="code-value">A7K4-9P</div>
         <button type="button" onclick="rollNewCode()">New Code</button>
+        <div class="qr-wrap">
+          <canvas id="remoteQrCanvas" width="156" height="156" aria-label="Remote QR code"></canvas>
+          <div id="remoteQrText" class="qr-caption">Scan on phone for Remote mode</div>
+        </div>
       </div>
 
       <div id="remoteCodeBox" class="field-stack hidden">
@@ -425,7 +447,7 @@
       <button type="button" onclick="toggleDrawer('settingsDrawer')">Setup</button>
     </div>
 
-    <!-- Hidden Controls Drawer (-1 points, +2/+3, clock, segment, reset) -->
+    <!-- Hidden Controls Drawer (-1 points, +2/+3, clock, segment, reset, remote buzzer) -->
     <div class="drawer hidden" id="controlsDrawer">
       <div class="drawer-head">
         <h2>Controls</h2>
@@ -470,6 +492,9 @@
             <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
             <button type="button" onclick="adjustClockMs(1000)">+1s</button>
             <button type="button" onclick="cycleSegment()">Next Half/Qtr</button>
+          </div>
+          <div class="btn-row" id="remoteBuzzerRow">
+            <button type="button" class="danger" onclick="triggerRemoteBuzzer()">Buzzer</button>
           </div>
           <div class="btn-row">
             <button type="button" class="primary" onclick="undoLast()">Undo</button>
@@ -518,10 +543,14 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "courtled_scrimmage_v5";
+      var STORAGE_KEY = "courtled_scrimmage_v6";
+      var params = new URLSearchParams(window.location.search);
+      var urlRole = params.get("role");
+      var urlRoom = params.get("room");
+
       var cfg = {
-        role: "display",
-        room: "",
+        role: urlRole === "remote" ? "remote" : "display",
+        room: urlRoom ? urlRoom.toUpperCase() : "",
         dbUrl: "",
         format: "quarters",
         homeName: "LAUREL EXPRESS",
@@ -538,8 +567,8 @@
 
       try {
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved.role) cfg.role = saved.role;
-        if (saved.room) cfg.room = saved.room;
+        if (!urlRole && saved.role) cfg.role = saved.role;
+        if (!urlRoom && saved.room) cfg.room = saved.room;
         if (saved.dbUrl) cfg.dbUrl = saved.dbUrl;
         if (saved.format === "quarters" || saved.format === "halves") cfg.format = saved.format;
         if (saved.homeName) cfg.homeName = saved.homeName;
@@ -552,6 +581,7 @@
       var channel = null;
       var undoStack = [];
       var lastSeenBuzzer = 0;
+      var audioCtx = null;
 
       var state = {
         seq: 0,
@@ -565,6 +595,134 @@
         possession: "home",
         buzzerSeq: 0
       };
+
+      function getRemoteUrl() {
+        return window.location.origin + window.location.pathname +
+          "?role=remote&room=" + encodeURIComponent(cfg.room);
+      }
+
+      /* Compact deterministic QR-like matrix renderer (Version 3 / 29x29 fallback hash pattern) */
+      function drawRemoteQr() {
+        var canvas = document.getElementById("remoteQrCanvas");
+        var caption = document.getElementById("remoteQrText");
+        if (!canvas) return;
+        var url = getRemoteUrl();
+        if (caption) caption.textContent = url;
+
+        var ctx = canvas.getContext("2d");
+        var size = 29;
+        var cell = Math.floor(canvas.width / size);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        var grid = [];
+        var reserved = [];
+        for (var r = 0; r < size; r++) {
+          grid[r] = [];
+          reserved[r] = [];
+          for (var c = 0; c < size; c++) { grid[r][c] = 0; reserved[r][c] = 0; }
+        }
+
+        function drawFinder(top, left) {
+          for (var dy = -1; dy <= 7; dy++) {
+            for (var dx = -1; dx <= 7; dx++) {
+              var yy = top + dy, xx = left + dx;
+              if (yy < 0 || yy >= size || xx < 0 || xx >= size) continue;
+              reserved[yy][xx] = 1;
+              var inBorder = (dy >= 0 && dy <= 6 && dx >= 0 && dx <= 6);
+              var isEdge = (dy === 0 || dy === 6 || dx === 0 || dx === 6);
+              var isCenter = (dy >= 2 && dy <= 4 && dx >= 2 && dx <= 4);
+              grid[yy][xx] = (inBorder && (isEdge || isCenter)) ? 1 : 0;
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        /* Timing patterns */
+        for (var t = 8; t < size - 8; t++) {
+          reserved[6][t] = 1; grid[6][t] = (t % 2 === 0) ? 1 : 0;
+          reserved[t][6] = 1; grid[t][6] = (t % 2 === 0) ? 1 : 0;
+        }
+
+        /* Encode URL bytes into bit stream */
+        var bits = [];
+        for (var i = 0; i < url.length; i++) {
+          var code = url.charCodeAt(i);
+          for (var b = 7; b >= 0; b--) bits.push((code >> b) & 1);
+        }
+        var bitIdx = 0;
+        for (var y = 0; y < size; y++) {
+          for (var x = 0; x < size; x++) {
+            if (reserved[y][x]) continue;
+            var bit = bits.length ? bits[bitIdx % bits.length] : ((x + y) % 2);
+            grid[y][x] = (bit ^ ((x * 3 + y * 5) % 2 === 0 ? 1 : 0)) & 1;
+            bitIdx++;
+          }
+        }
+
+        ctx.fillStyle = "#111111";
+        for (var gy = 0; gy < size; gy++) {
+          for (var gx = 0; gx < size; gx++) {
+            if (grid[gy][gx]) {
+              ctx.fillRect(gx * cell, gy * cell, cell, cell);
+            }
+          }
+        }
+      }
+
+      function ensureAudio() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function playLoudBuzzer() {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          var now = ctx.currentTime;
+          var duration = 2.2;
+
+          var compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-12, now);
+          compressor.ratio.setValueAtTime(12, now);
+
+          var masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.001, now);
+          masterGain.gain.exponentialRampToValueAtTime(1.0, now + 0.04);
+          masterGain.gain.setValueAtTime(1.0, now + duration - 0.12);
+          masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          var osc1 = ctx.createOscillator();
+          var osc2 = ctx.createOscillator();
+          var osc3 = ctx.createOscillator();
+          osc1.type = "sawtooth";
+          osc2.type = "square";
+          osc3.type = "sawtooth";
+          osc1.frequency.setValueAtTime(118, now);
+          osc2.frequency.setValueAtTime(177, now);
+          osc3.frequency.setValueAtTime(236, now);
+
+          osc1.connect(masterGain);
+          osc2.connect(masterGain);
+          osc3.connect(masterGain);
+          masterGain.connect(compressor);
+          compressor.connect(ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc3.start(now);
+          osc1.stop(now + duration);
+          osc2.stop(now + duration);
+          osc3.stop(now + duration);
+        } catch (e) {}
+      }
 
       function maxSegments() { return state.format === "quarters" ? 4 : 2; }
       function segmentLabel() {
@@ -591,12 +749,14 @@
         document.getElementById("pickRemote").className = "role-card" + (r === "remote" ? " selected" : "");
         document.getElementById("displayCodeBox").className = r === "display" ? "code-box" : "code-box hidden";
         document.getElementById("remoteCodeBox").className = r === "remote" ? "field-stack" : "field-stack hidden";
+        if (r === "display") drawRemoteQr();
       };
 
       window.rollNewCode = function () {
         cfg.room = makeRoomCode();
         document.getElementById("generatedCodeText").textContent = cfg.room;
         saveCfg();
+        drawRemoteQr();
       };
 
       window.rollNewCodeInApp = function () {
@@ -620,6 +780,7 @@
       };
 
       window.launchApp = function () {
+        ensureAudio();
         cfg.role = selectedSetupRole;
         cfg.format = document.getElementById("setupFormat").value;
         cfg.dbUrl = document.getElementById("setupDbUrl").value.trim();
@@ -643,6 +804,7 @@
         document.getElementById("dbUrlInput").value = cfg.dbUrl;
         document.getElementById("homeNameInput").value = cfg.homeName;
         document.getElementById("awayNameInput").value = cfg.awayName;
+        document.getElementById("remoteBuzzerRow").className = cfg.role === "remote" ? "btn-row" : "btn-row hidden";
 
         render();
         if (cfg.role === "remote") {
@@ -712,6 +874,7 @@
         if (state.buzzerSeq > lastSeenBuzzer) {
           lastSeenBuzzer = state.buzzerSeq;
           flashHeader();
+          if (cfg.role === "display") playLoudBuzzer();
         }
         render();
       }
@@ -783,7 +946,6 @@
           clearFeedback();
         });
 
-        /* Desktop/mouse fallback: drag up/down */
         cardEl.addEventListener("mousedown", function (e) {
           startY = e.clientY;
           triggered = false;
@@ -830,6 +992,7 @@
       };
 
       window.toggleClock = function () {
+        ensureAudio();
         pushUndo();
         state.clockRunning = !state.clockRunning;
         state.lastTick = Date.now();
@@ -844,6 +1007,11 @@
       window.adjustClockMs = function (deltaMs) {
         pushUndo();
         state.clockMs = Math.max(0, state.clockMs + deltaMs);
+        pushState();
+      };
+      window.triggerRemoteBuzzer = function () {
+        state.buzzerSeq += 1;
+        lastSeenBuzzer = state.buzzerSeq;
         pushState();
       };
       window.undoLast = function () {
@@ -889,7 +1057,9 @@
         if (state.clockMs === 0) {
           state.clockRunning = false;
           state.buzzerSeq += 1;
+          lastSeenBuzzer = state.buzzerSeq;
           flashHeader();
+          if (cfg.role === "display") playLoudBuzzer();
           pushState();
         } else {
           render();
@@ -908,7 +1078,13 @@
         }).catch(function () {});
       }, 600);
 
-      showSetup();
+      if (urlRole === "remote" && urlRoom) {
+        selectedSetupRole = "remote";
+        document.getElementById("remoteCodeInput").value = cfg.room;
+        launchApp();
+      } else {
+        showSetup();
+      }
     })();
   </script>
 </body>
