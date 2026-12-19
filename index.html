@@ -113,12 +113,21 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    .qr-wrap canvas {
+    .qr-box {
       background: #ffffff;
       padding: 10px;
       border-radius: 10px;
       width: 196px;
       height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box canvas, .qr-box img {
+      display: block;
+      width: 176px;
+      height: 176px;
+      object-fit: contain;
     }
     .qr-caption { font-size: 11px; color: var(--muted); word-break: break-all; }
 
@@ -388,6 +397,7 @@
     .field-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
     .field-row label { font-size: 12px; color: var(--muted); min-width: 68px; }
     .field-row input, .field-row select { flex: 1; min-width: 110px; padding: 7px 10px; }
+    .clock-custom-input { width: 72px; min-width: 72px !important; flex: 0 0 auto !important; text-align: center; }
 
     .flash { animation: flashBuzzer 0.22s alternate 10; }
     @keyframes flashBuzzer {
@@ -429,7 +439,10 @@
         <div id="generatedCodeText" class="code-value">A7K4-9P</div>
         <button type="button" onclick="rollNewCode()">New Code</button>
         <div class="qr-wrap">
-          <canvas id="remoteQrCanvas" width="196" height="196" aria-label="Remote QR code"></canvas>
+          <div class="qr-box" id="remoteQrBox">
+            <canvas id="remoteQrCanvas" width="176" height="176" aria-label="Remote QR code"></canvas>
+            <img id="remoteQrImg" class="hidden" alt="Remote QR code" />
+          </div>
           <div id="remoteQrText" class="qr-caption">Scan on phone for Remote mode</div>
         </div>
       </div>
@@ -538,7 +551,7 @@
         <button type="button" onclick="cycleSegment()">Next Qtr / Half</button>
         <button type="button" onclick="togglePoss()">Flip Possession</button>
         <button type="button" onclick="undoLast()">Undo</button>
-        <button type="button" onclick="toggleDrawer('controlsDrawer')">More Clocks</button>
+        <button type="button" onclick="toggleDrawer('controlsDrawer')">Custom Clock</button>
       </div>
     </div>
   </div>
@@ -585,12 +598,13 @@
       </div>
 
       <div class="ctrl-box">
-        <h3>Clock &amp; Format</h3>
-        <div class="btn-row">
-          <button type="button" onclick="setClockSeconds(1200)">20:00</button>
-          <button type="button" onclick="setClockSeconds(720)">12:00</button>
-          <button type="button" onclick="setClockSeconds(600)">10:00</button>
-          <button type="button" onclick="setClockSeconds(480)">8:00</button>
+        <h3>Custom Clock &amp; Format</h3>
+        <div class="field-row">
+          <label for="customMinInput">Min : Sec</label>
+          <input id="customMinInput" class="clock-custom-input" type="number" min="0" max="99" value="12" aria-label="Minutes" />
+          <span>:</span>
+          <input id="customSecInput" class="clock-custom-input" type="number" min="0" max="59" value="00" aria-label="Seconds" />
+          <button type="button" class="ok" onclick="applyCustomClock()">Set Clock</button>
         </div>
         <div class="btn-row">
           <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
@@ -643,7 +657,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "courtled_scrimmage_v7";
+      var STORAGE_KEY = "courtled_scrimmage_v8";
       var params = new URLSearchParams(window.location.search);
       var urlRole = params.get("role");
       var urlRoom = params.get("room");
@@ -701,24 +715,40 @@
           "?role=remote&room=" + encodeURIComponent(cfg.room);
       }
 
+      function setQrImgFallback(url, caption) {
+        var canvas = document.getElementById("remoteQrCanvas");
+        var img = document.getElementById("remoteQrImg");
+        if (canvas) canvas.classList.add("hidden");
+        if (!img) return;
+        img.classList.remove("hidden");
+        img.onerror = function () {
+          img.classList.add("hidden");
+          if (caption) caption.textContent = "QR unavailable - enter code: " + cfg.room + " (" + url + ")";
+        };
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(url);
+      }
+
       function drawRemoteQr() {
         var canvas = document.getElementById("remoteQrCanvas");
+        var img = document.getElementById("remoteQrImg");
         var caption = document.getElementById("remoteQrText");
         if (!canvas) return;
         var url = getRemoteUrl();
         if (caption) caption.textContent = url;
 
         if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          if (img) img.classList.add("hidden");
+          canvas.classList.remove("hidden");
           window.QRCode.toCanvas(canvas, url, {
-            width: 196,
+            width: 176,
             margin: 2,
             errorCorrectionLevel: "M",
             color: { dark: "#111111", light: "#ffffff" }
           }, function (err) {
-            if (err && caption) caption.textContent = "QR error - enter code: " + cfg.room;
+            if (err) setQrImgFallback(url, caption);
           });
-        } else if (caption) {
-          caption.textContent = "Offline QR unavailable - enter code: " + cfg.room;
+        } else {
+          setQrImgFallback(url, caption);
         }
       }
 
@@ -868,7 +898,14 @@
         var el = document.getElementById(id);
         var wasHidden = el.classList.contains("hidden");
         closeDrawers();
-        if (wasHidden) el.classList.remove("hidden");
+        if (!wasHidden) return;
+        if (id === "controlsDrawer") {
+          var totalSec = Math.ceil(state.clockMs / 1000);
+          document.getElementById("customMinInput").value = Math.floor(totalSec / 60);
+          var remSec = totalSec % 60;
+          document.getElementById("customSecInput").value = remSec < 10 ? "0" + remSec : String(remSec);
+        }
+        el.classList.remove("hidden");
       };
       window.closeDrawers = function () {
         document.getElementById("controlsDrawer").classList.add("hidden");
@@ -1065,11 +1102,17 @@
         state.lastTick = Date.now();
         pushState();
       };
-      window.setClockSeconds = function (sec) {
+      window.applyCustomClock = function () {
+        var mins = parseInt(document.getElementById("customMinInput").value, 10);
+        var secs = parseInt(document.getElementById("customSecInput").value, 10);
+        if (isNaN(mins) || mins < 0) mins = 0;
+        if (isNaN(secs) || secs < 0) secs = 0;
+        if (secs > 59) secs = 59;
         pushUndo();
         state.clockRunning = false;
-        state.clockMs = sec * 1000;
+        state.clockMs = (mins * 60 + secs) * 1000;
         pushState();
+        closeDrawers();
       };
       window.adjustClockMs = function (deltaMs) {
         pushUndo();
