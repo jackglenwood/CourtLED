@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>CourtLED Scrimmage</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #07090d;
@@ -44,7 +45,7 @@
       color: var(--text);
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 14px;
       user-select: text;
       -webkit-user-select: text;
@@ -114,10 +115,10 @@
     }
     .qr-wrap canvas {
       background: #ffffff;
-      padding: 8px;
-      border-radius: 8px;
-      width: 156px;
-      height: 156px;
+      padding: 10px;
+      border-radius: 10px;
+      width: 196px;
+      height: 196px;
     }
     .qr-caption { font-size: 11px; color: var(--muted); word-break: break-all; }
 
@@ -125,8 +126,8 @@
     .field-stack label { font-size: 12px; color: var(--muted); }
     .field-stack input, .field-stack select { width: 100%; }
 
-    /* Full-Viewport Scoreboard */
-    #appShell {
+    /* Display Mode (iPad) */
+    #displayShell {
       position: relative;
       width: 100%;
       height: 100vh;
@@ -136,7 +137,6 @@
       gap: 10px;
     }
 
-    /* Top Clock Header */
     .clock-header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -190,7 +190,6 @@
       margin-top: 2px;
     }
 
-    /* Main Arena: Home | Big Possession Arrow | Away */
     .arena {
       flex: 1;
       display: grid;
@@ -276,6 +275,54 @@
       color: var(--muted);
     }
 
+    /* Remote Mode (Phone Button Controller) */
+    #remoteShell {
+      width: 100%;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .remote-tracker {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .remote-team-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .remote-score-num { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .remote-clock-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .remote-seg { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--panel-2); color: var(--accent); }
+    .remote-clock { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .remote-clock.running { color: #8ef0b5; }
+
+    .remote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .remote-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .remote-card h3 { margin: 0; font-size: 13px; text-transform: uppercase; color: var(--muted); text-align: center; }
+    .remote-btn-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .remote-btn-stack button.big { padding: 16px 8px; font-size: 20px; }
+    .remote-full-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .remote-full-btns button { padding: 14px 10px; font-size: 14px; }
+
     /* Compact Floating Corner Controls */
     .corner-bar {
       position: fixed;
@@ -304,7 +351,7 @@
     }
     .status-pill.ok { color: #8ef0b5; border-color: rgba(46, 158, 91, 0.5); }
 
-    /* Slide-Up Controls Drawer */
+    /* Slide-Up Drawers */
     .drawer {
       position: fixed;
       left: 0;
@@ -354,6 +401,7 @@
       .poss-arrow-big { font-size: 58px; }
       .score { font-size: clamp(92px, 24vw, 156px); }
       .role-cards { grid-template-columns: 1fr; }
+      .remote-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -372,7 +420,7 @@
         </div>
         <div class="role-card" id="pickRemote" onclick="selectSetupRole('remote')">
           <strong>Remote (Phone)</strong>
-          <span>Enter the iPad code to control the board</span>
+          <span>Button controller with synced score &amp; clock</span>
         </div>
       </div>
 
@@ -381,7 +429,7 @@
         <div id="generatedCodeText" class="code-value">A7K4-9P</div>
         <button type="button" onclick="rollNewCode()">New Code</button>
         <div class="qr-wrap">
-          <canvas id="remoteQrCanvas" width="156" height="156" aria-label="Remote QR code"></canvas>
+          <canvas id="remoteQrCanvas" width="196" height="196" aria-label="Remote QR code"></canvas>
           <div id="remoteQrText" class="qr-caption">Scan on phone for Remote mode</div>
         </div>
       </div>
@@ -410,8 +458,8 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN SCOREBOARD -->
-  <div id="appShell" class="hidden">
+  <!-- DISPLAY MODE (iPad) -->
+  <div id="displayShell" class="hidden">
     <div class="clock-header" id="clockHeader">
       <div class="clock-wrap" onclick="toggleClock()">
         <div class="period-pill" id="segmentDisplay" onclick="event.stopPropagation(); cycleSegment();">Q1</div>
@@ -438,112 +486,164 @@
         <div class="swipe-hint">Swipe Up +1 / Down -1</div>
       </div>
     </div>
+  </div>
 
-    <!-- Compact Floating Corner Controls -->
-    <div class="corner-bar">
-      <span id="roomBadge" class="status-pill">CODE</span>
-      <span id="syncBadge" class="status-pill">LOCAL</span>
-      <button type="button" onclick="toggleDrawer('controlsDrawer')">Controls</button>
-      <button type="button" onclick="toggleDrawer('settingsDrawer')">Setup</button>
-    </div>
-
-    <!-- Hidden Controls Drawer (-1 points, +2/+3, clock, segment, reset, remote buzzer) -->
-    <div class="drawer hidden" id="controlsDrawer">
-      <div class="drawer-head">
-        <h2>Controls</h2>
-        <button type="button" onclick="closeDrawers()">Close</button>
+  <!-- REMOTE MODE (Phone Button Controller) -->
+  <div id="remoteShell" class="hidden">
+    <div class="remote-tracker">
+      <div>
+        <div class="remote-team-lbl" id="remoteHomeName">LAUREL EXPRESS</div>
+        <div class="remote-score-num" id="remoteHomeScore">0</div>
       </div>
-      <div class="ctrl-grid">
-        <div class="ctrl-box">
-          <h3 id="ctrlHomeLabel">Home Score</h3>
-          <div class="btn-row">
-            <button type="button" onclick="adjustScore('home', 1)">+1</button>
-            <button type="button" onclick="adjustScore('home', 2)">+2</button>
-            <button type="button" onclick="adjustScore('home', 3)">+3</button>
-            <button type="button" class="danger" onclick="adjustScore('home', -1)">-1</button>
-          </div>
-          <div class="btn-row">
-            <button type="button" onclick="setPoss('home')">Possession Home</button>
-          </div>
-        </div>
-
-        <div class="ctrl-box">
-          <h3 id="ctrlAwayLabel">Away Score</h3>
-          <div class="btn-row">
-            <button type="button" onclick="adjustScore('away', 1)">+1</button>
-            <button type="button" onclick="adjustScore('away', 2)">+2</button>
-            <button type="button" onclick="adjustScore('away', 3)">+3</button>
-            <button type="button" class="danger" onclick="adjustScore('away', -1)">-1</button>
-          </div>
-          <div class="btn-row">
-            <button type="button" onclick="setPoss('away')">Possession Away</button>
-          </div>
-        </div>
-
-        <div class="ctrl-box">
-          <h3>Clock &amp; Format</h3>
-          <div class="btn-row">
-            <button type="button" onclick="setClockSeconds(1200)">20:00</button>
-            <button type="button" onclick="setClockSeconds(720)">12:00</button>
-            <button type="button" onclick="setClockSeconds(600)">10:00</button>
-            <button type="button" onclick="setClockSeconds(480)">8:00</button>
-          </div>
-          <div class="btn-row">
-            <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
-            <button type="button" onclick="adjustClockMs(1000)">+1s</button>
-            <button type="button" onclick="cycleSegment()">Next Half/Qtr</button>
-          </div>
-          <div class="btn-row" id="remoteBuzzerRow">
-            <button type="button" class="danger" onclick="triggerRemoteBuzzer()">Buzzer</button>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="primary" onclick="undoLast()">Undo</button>
-            <button type="button" class="danger" onclick="resetGame()">Reset Game</button>
-          </div>
-        </div>
+      <div class="remote-clock-box">
+        <div class="remote-seg" id="remoteSegment">Q1</div>
+        <div class="remote-clock" id="remoteClock">12:00</div>
+        <div style="font-size:11px; color:var(--muted);" id="remotePossText">POSS: HOME</div>
+      </div>
+      <div>
+        <div class="remote-team-lbl" id="remoteAwayName">VISITOR</div>
+        <div class="remote-score-num" id="remoteAwayScore">0</div>
       </div>
     </div>
 
-    <!-- Setup / Names / Format Drawer -->
-    <div class="drawer hidden" id="settingsDrawer">
-      <div class="drawer-head">
-        <h2>Team &amp; Format Setup</h2>
-        <button type="button" onclick="closeDrawers()">Close</button>
+    <div class="remote-grid">
+      <div class="remote-card">
+        <h3 id="remoteHomeCtrlTitle">Home</h3>
+        <div class="remote-btn-stack">
+          <button type="button" class="ok big" onclick="adjustScore('home', 1)">+1</button>
+          <button type="button" class="ok big" onclick="adjustScore('home', 2)">+2</button>
+          <button type="button" class="ok big" onclick="adjustScore('home', 3)">+3</button>
+          <button type="button" class="danger big" onclick="adjustScore('home', -1)">-1</button>
+        </div>
+        <button type="button" onclick="setPoss('home')">Possession Home</button>
       </div>
+
+      <div class="remote-card">
+        <h3 id="remoteAwayCtrlTitle">Away</h3>
+        <div class="remote-btn-stack">
+          <button type="button" class="ok big" onclick="adjustScore('away', 1)">+1</button>
+          <button type="button" class="ok big" onclick="adjustScore('away', 2)">+2</button>
+          <button type="button" class="ok big" onclick="adjustScore('away', 3)">+3</button>
+          <button type="button" class="danger big" onclick="adjustScore('away', -1)">-1</button>
+        </div>
+        <button type="button" onclick="setPoss('away')">Possession Away</button>
+      </div>
+    </div>
+
+    <div class="remote-card">
+      <h3>Clock &amp; Game</h3>
+      <div class="remote-full-btns">
+        <button type="button" class="primary" id="remoteClockBtn" onclick="toggleClock()">Start Clock</button>
+        <button type="button" class="danger" onclick="triggerRemoteBuzzer()">Buzzer</button>
+        <button type="button" onclick="cycleSegment()">Next Qtr / Half</button>
+        <button type="button" onclick="togglePoss()">Flip Possession</button>
+        <button type="button" onclick="undoLast()">Undo</button>
+        <button type="button" onclick="toggleDrawer('controlsDrawer')">More Clocks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Floating Corner Controls -->
+  <div id="cornerBar" class="corner-bar hidden">
+    <span id="roomBadge" class="status-pill">CODE</span>
+    <span id="syncBadge" class="status-pill">LOCAL</span>
+    <button type="button" onclick="toggleDrawer('controlsDrawer')">Controls</button>
+    <button type="button" onclick="toggleDrawer('settingsDrawer')">Setup</button>
+  </div>
+
+  <!-- Hidden Controls Drawer -->
+  <div class="drawer hidden" id="controlsDrawer">
+    <div class="drawer-head">
+      <h2>Controls</h2>
+      <button type="button" onclick="closeDrawers()">Close</button>
+    </div>
+    <div class="ctrl-grid">
       <div class="ctrl-box">
-        <div class="field-row">
-          <label for="formatSelect">Format</label>
-          <select id="formatSelect">
-            <option value="halves">2 Halves (H1 / H2)</option>
-            <option value="quarters">4 Quarters (Q1 - Q4)</option>
-          </select>
+        <h3 id="ctrlHomeLabel">Home Score</h3>
+        <div class="btn-row">
+          <button type="button" onclick="adjustScore('home', 1)">+1</button>
+          <button type="button" onclick="adjustScore('home', 2)">+2</button>
+          <button type="button" onclick="adjustScore('home', 3)">+3</button>
+          <button type="button" class="danger" onclick="adjustScore('home', -1)">-1</button>
         </div>
-        <div class="field-row">
-          <label for="homeNameInput">Home</label>
-          <input id="homeNameInput" type="text" />
-          <label for="awayNameInput">Away</label>
-          <input id="awayNameInput" type="text" />
+        <div class="btn-row">
+          <button type="button" onclick="setPoss('home')">Possession Home</button>
         </div>
-        <div class="field-row">
-          <label for="roomInput">Code</label>
-          <input id="roomInput" type="text" style="text-transform:uppercase;" />
-          <button type="button" onclick="rollNewCodeInApp()">New</button>
+      </div>
+
+      <div class="ctrl-box">
+        <h3 id="ctrlAwayLabel">Away Score</h3>
+        <div class="btn-row">
+          <button type="button" onclick="adjustScore('away', 1)">+1</button>
+          <button type="button" onclick="adjustScore('away', 2)">+2</button>
+          <button type="button" onclick="adjustScore('away', 3)">+3</button>
+          <button type="button" class="danger" onclick="adjustScore('away', -1)">-1</button>
         </div>
-        <div class="field-row">
-          <label for="dbUrlInput">Sync URL</label>
-          <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+        <div class="btn-row">
+          <button type="button" onclick="setPoss('away')">Possession Away</button>
         </div>
-        <div class="btn-row" style="margin-top:8px;">
-          <button type="button" class="ok" onclick="saveSettings()">Save</button>
-          <button type="button" onclick="showSetup()">Switch Role</button>
+      </div>
+
+      <div class="ctrl-box">
+        <h3>Clock &amp; Format</h3>
+        <div class="btn-row">
+          <button type="button" onclick="setClockSeconds(1200)">20:00</button>
+          <button type="button" onclick="setClockSeconds(720)">12:00</button>
+          <button type="button" onclick="setClockSeconds(600)">10:00</button>
+          <button type="button" onclick="setClockSeconds(480)">8:00</button>
         </div>
+        <div class="btn-row">
+          <button type="button" onclick="adjustClockMs(-1000)">-1s</button>
+          <button type="button" onclick="adjustClockMs(1000)">+1s</button>
+          <button type="button" onclick="cycleSegment()">Next Half/Qtr</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="undoLast()">Undo</button>
+          <button type="button" class="danger" onclick="resetGame()">Reset Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup / Names / Format Drawer -->
+  <div class="drawer hidden" id="settingsDrawer">
+    <div class="drawer-head">
+      <h2>Team &amp; Format Setup</h2>
+      <button type="button" onclick="closeDrawers()">Close</button>
+    </div>
+    <div class="ctrl-box">
+      <div class="field-row">
+        <label for="formatSelect">Format</label>
+        <select id="formatSelect">
+          <option value="halves">2 Halves (H1 / H2)</option>
+          <option value="quarters">4 Quarters (Q1 - Q4)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="homeNameInput">Home</label>
+        <input id="homeNameInput" type="text" />
+        <label for="awayNameInput">Away</label>
+        <input id="awayNameInput" type="text" />
+      </div>
+      <div class="field-row">
+        <label for="roomInput">Code</label>
+        <input id="roomInput" type="text" style="text-transform:uppercase;" />
+        <button type="button" onclick="rollNewCodeInApp()">New</button>
+      </div>
+      <div class="field-row">
+        <label for="dbUrlInput">Sync URL</label>
+        <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="ok" onclick="saveSettings()">Save</button>
+        <button type="button" onclick="showSetup()">Switch Role</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      var STORAGE_KEY = "courtled_scrimmage_v6";
+      var STORAGE_KEY = "courtled_scrimmage_v7";
       var params = new URLSearchParams(window.location.search);
       var urlRole = params.get("role");
       var urlRoom = params.get("room");
@@ -601,7 +701,6 @@
           "?role=remote&room=" + encodeURIComponent(cfg.room);
       }
 
-      /* Compact deterministic QR-like matrix renderer (Version 3 / 29x29 fallback hash pattern) */
       function drawRemoteQr() {
         var canvas = document.getElementById("remoteQrCanvas");
         var caption = document.getElementById("remoteQrText");
@@ -609,66 +708,17 @@
         var url = getRemoteUrl();
         if (caption) caption.textContent = url;
 
-        var ctx = canvas.getContext("2d");
-        var size = 29;
-        var cell = Math.floor(canvas.width / size);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        var grid = [];
-        var reserved = [];
-        for (var r = 0; r < size; r++) {
-          grid[r] = [];
-          reserved[r] = [];
-          for (var c = 0; c < size; c++) { grid[r][c] = 0; reserved[r][c] = 0; }
-        }
-
-        function drawFinder(top, left) {
-          for (var dy = -1; dy <= 7; dy++) {
-            for (var dx = -1; dx <= 7; dx++) {
-              var yy = top + dy, xx = left + dx;
-              if (yy < 0 || yy >= size || xx < 0 || xx >= size) continue;
-              reserved[yy][xx] = 1;
-              var inBorder = (dy >= 0 && dy <= 6 && dx >= 0 && dx <= 6);
-              var isEdge = (dy === 0 || dy === 6 || dx === 0 || dx === 6);
-              var isCenter = (dy >= 2 && dy <= 4 && dx >= 2 && dx <= 4);
-              grid[yy][xx] = (inBorder && (isEdge || isCenter)) ? 1 : 0;
-            }
-          }
-        }
-        drawFinder(0, 0);
-        drawFinder(0, size - 7);
-        drawFinder(size - 7, 0);
-
-        /* Timing patterns */
-        for (var t = 8; t < size - 8; t++) {
-          reserved[6][t] = 1; grid[6][t] = (t % 2 === 0) ? 1 : 0;
-          reserved[t][6] = 1; grid[t][6] = (t % 2 === 0) ? 1 : 0;
-        }
-
-        /* Encode URL bytes into bit stream */
-        var bits = [];
-        for (var i = 0; i < url.length; i++) {
-          var code = url.charCodeAt(i);
-          for (var b = 7; b >= 0; b--) bits.push((code >> b) & 1);
-        }
-        var bitIdx = 0;
-        for (var y = 0; y < size; y++) {
-          for (var x = 0; x < size; x++) {
-            if (reserved[y][x]) continue;
-            var bit = bits.length ? bits[bitIdx % bits.length] : ((x + y) % 2);
-            grid[y][x] = (bit ^ ((x * 3 + y * 5) % 2 === 0 ? 1 : 0)) & 1;
-            bitIdx++;
-          }
-        }
-
-        ctx.fillStyle = "#111111";
-        for (var gy = 0; gy < size; gy++) {
-          for (var gx = 0; gx < size; gx++) {
-            if (grid[gy][gx]) {
-              ctx.fillRect(gx * cell, gy * cell, cell, cell);
-            }
-          }
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+          window.QRCode.toCanvas(canvas, url, {
+            width: 196,
+            margin: 2,
+            errorCorrectionLevel: "M",
+            color: { dark: "#111111", light: "#ffffff" }
+          }, function (err) {
+            if (err && caption) caption.textContent = "QR error - enter code: " + cfg.room;
+          });
+        } else if (caption) {
+          caption.textContent = "Offline QR unavailable - enter code: " + cfg.room;
         }
       }
 
@@ -775,7 +825,9 @@
         document.getElementById("setupFormat").value = cfg.format;
         document.getElementById("setupDbUrl").value = cfg.dbUrl;
         selectSetupRole(cfg.role);
-        document.getElementById("appShell").className = "hidden";
+        document.getElementById("displayShell").className = "hidden";
+        document.getElementById("remoteShell").className = "hidden";
+        document.getElementById("cornerBar").className = "corner-bar hidden";
         document.getElementById("setupScreen").className = "setup-wrap";
       };
 
@@ -798,20 +850,18 @@
         bindChannel();
 
         document.getElementById("setupScreen").className = "setup-wrap hidden";
-        document.getElementById("appShell").className = "";
+        document.getElementById("displayShell").className = cfg.role === "display" ? "" : "hidden";
+        document.getElementById("remoteShell").className = cfg.role === "remote" ? "" : "hidden";
+        document.getElementById("cornerBar").className = "corner-bar";
+
         document.getElementById("formatSelect").value = cfg.format;
         document.getElementById("roomInput").value = cfg.room;
         document.getElementById("dbUrlInput").value = cfg.dbUrl;
         document.getElementById("homeNameInput").value = cfg.homeName;
         document.getElementById("awayNameInput").value = cfg.awayName;
-        document.getElementById("remoteBuzzerRow").className = cfg.role === "remote" ? "btn-row" : "btn-row hidden";
 
         render();
-        if (cfg.role === "remote") {
-          document.getElementById("controlsDrawer").classList.remove("hidden");
-        } else {
-          pushState();
-        }
+        if (cfg.role === "display") pushState();
       };
 
       window.toggleDrawer = function (id) {
@@ -848,22 +898,39 @@
       }
 
       function render() {
+        var seg = segmentLabel();
+        var clkStr = formatClock(state.clockMs);
+
         document.getElementById("homeNameDisplay").textContent = cfg.homeName;
         document.getElementById("awayNameDisplay").textContent = cfg.awayName;
         document.getElementById("ctrlHomeLabel").textContent = cfg.homeName + " Score";
         document.getElementById("ctrlAwayLabel").textContent = cfg.awayName + " Score";
         document.getElementById("homeScoreDisplay").textContent = state.homeScore;
         document.getElementById("awayScoreDisplay").textContent = state.awayScore;
-        document.getElementById("segmentDisplay").textContent = segmentLabel();
+        document.getElementById("segmentDisplay").textContent = seg;
 
         var clockEl = document.getElementById("clockDisplay");
-        clockEl.textContent = formatClock(state.clockMs);
+        clockEl.textContent = clkStr;
         clockEl.className = "clock" + (state.clockRunning ? " running" : "");
         document.getElementById("clockStateLabel").textContent = state.clockRunning ? "RUNNING - TAP TO PAUSE" : "PAUSED - TAP TO START";
         document.getElementById("roomBadge").textContent = cfg.room;
 
         var arrowEl = document.getElementById("possArrowBig");
         arrowEl.innerHTML = state.possession === "away" ? "&#9654;" : "&#9664;";
+
+        document.getElementById("remoteHomeName").textContent = cfg.homeName;
+        document.getElementById("remoteAwayName").textContent = cfg.awayName;
+        document.getElementById("remoteHomeCtrlTitle").textContent = cfg.homeName;
+        document.getElementById("remoteAwayCtrlTitle").textContent = cfg.awayName;
+        document.getElementById("remoteHomeScore").textContent = state.homeScore;
+        document.getElementById("remoteAwayScore").textContent = state.awayScore;
+        document.getElementById("remoteSegment").textContent = seg;
+
+        var rClock = document.getElementById("remoteClock");
+        rClock.textContent = clkStr;
+        rClock.className = "remote-clock" + (state.clockRunning ? " running" : "");
+        document.getElementById("remoteClockBtn").textContent = state.clockRunning ? "Pause Clock" : "Start Clock";
+        document.getElementById("remotePossText").textContent = "POSS: " + (state.possession === "away" ? "AWAY" : "HOME");
       }
 
       function applyRemoteState(incoming) {
