@@ -49,8 +49,18 @@
       user-select: text;
       -webkit-user-select: text;
     }
-    button { cursor: pointer; font-weight: 700; user-select: none; -webkit-user-select: none; }
-    button:active { transform: scale(0.97); }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
+    }
+    button:active, button.pressed {
+      transform: scale(0.94);
+      filter: brightness(1.28);
+      box-shadow: 0 0 0 2px rgba(245, 183, 0, 0.55) inset;
+    }
     button.primary { background: var(--accent); color: #111; border-color: transparent; }
     button.danger { background: var(--danger); border-color: transparent; }
     button.ok { background: var(--ok); border-color: transparent; }
@@ -74,18 +84,33 @@
       border-radius: 16px;
       text-align: center;
     }
-    .setup-screen h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: 0.04em; }
+    .board-header {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 6px 18px 8px;
+      background: #05070a;
+      border: 2px solid rgba(245, 183, 0, 0.45);
+      border-radius: 10px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 0 14px rgba(245, 183, 0, 0.15);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(245, 183, 0, 0.55);
+    }
     .setup-screen p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
     .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .role-card {
-      padding: 14px 10px;
+      padding: 16px 10px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--panel-2);
       cursor: pointer;
     }
     .role-card.selected { border-color: var(--accent); background: rgba(245, 183, 0, 0.12); }
-    .role-card strong { display: block; font-size: 16px; margin-bottom: 3px; }
+    .role-card strong { display: block; font-size: 18px; margin-bottom: 3px; }
     .role-card span { font-size: 11px; color: var(--muted); }
 
     .code-box {
@@ -306,10 +331,24 @@
     }
     .remote-team-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
     .remote-score-num { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; }
-    .remote-clock-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .remote-clock-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .remote-seg { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--panel-2); color: var(--accent); }
     .remote-clock { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); }
     .remote-clock.running { color: #8ef0b5; }
+    .remote-poss-arrow {
+      font-size: 30px;
+      line-height: 1;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 2px 14px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .remote-poss-arrow:active, .remote-poss-arrow.pressed {
+      transform: scale(0.92);
+      filter: brightness(1.3);
+    }
 
     .remote-grid {
       display: grid;
@@ -419,16 +458,16 @@
   <!-- SETUP / ROLE PICKER -->
   <div id="setupScreen" class="setup-wrap">
     <div class="setup-screen">
-      <h1>COURTLED SCRIMMAGE</h1>
+      <div class="board-header">CourtLED</div>
       <p>Choose your device mode.</p>
 
       <div class="role-cards">
         <div class="role-card selected" id="pickDisplay" onclick="selectSetupRole('display')">
-          <strong>Display (iPad)</strong>
+          <strong>Display</strong>
           <span>Swipe score, tap clock, big possession arrow</span>
         </div>
         <div class="role-card" id="pickRemote" onclick="selectSetupRole('remote')">
-          <strong>Remote (Phone)</strong>
+          <strong>Remote</strong>
           <span>Button controller with synced score &amp; clock</span>
         </div>
       </div>
@@ -471,7 +510,7 @@
 
     <div class="arena">
       <div class="team-card" id="homeCard" data-side="home">
-        <div class="team-name" id="homeNameDisplay">LAUREL EXPRESS</div>
+        <div class="team-name" id="homeNameDisplay">HOME</div>
         <div class="score" id="homeScoreDisplay">0</div>
         <div class="swipe-hint">Swipe Up +1 / Down -1</div>
       </div>
@@ -493,13 +532,13 @@
   <div id="remoteShell" class="hidden">
     <div class="remote-tracker">
       <div>
-        <div class="remote-team-lbl" id="remoteHomeName">LAUREL EXPRESS</div>
+        <div class="remote-team-lbl" id="remoteHomeName">HOME</div>
         <div class="remote-score-num" id="remoteHomeScore">0</div>
       </div>
       <div class="remote-clock-box">
         <div class="remote-seg" id="remoteSegment">Q1</div>
         <div class="remote-clock" id="remoteClock">12:00</div>
-        <div style="font-size:11px; color:var(--muted);" id="remotePossText">POSS: HOME</div>
+        <div class="remote-poss-arrow" id="remotePossArrow" onclick="togglePoss()" title="Tap to flip possession">&#9664;</div>
       </div>
       <div>
         <div class="remote-team-lbl" id="remoteAwayName">VISITOR</div>
@@ -516,7 +555,6 @@
           <button type="button" class="ok big" onclick="adjustScore('home', 3)">+3</button>
           <button type="button" class="danger big" onclick="adjustScore('home', -1)">-1</button>
         </div>
-        <button type="button" onclick="setPoss('home')">Possession Home</button>
       </div>
 
       <div class="remote-card">
@@ -527,7 +565,6 @@
           <button type="button" class="ok big" onclick="adjustScore('away', 3)">+3</button>
           <button type="button" class="danger big" onclick="adjustScore('away', -1)">-1</button>
         </div>
-        <button type="button" onclick="setPoss('away')">Possession Away</button>
       </div>
     </div>
 
@@ -667,7 +704,6 @@
       function gfMul(a, b) {
         return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
       }
-
       function polyMul(p, q) {
         var r = new Array(p.length + q.length - 1).fill(0);
         for (var i = 0; i < p.length; i++) {
@@ -675,13 +711,11 @@
         }
         return r;
       }
-
       function rsGenPoly(ecLen) {
         var g = [1];
         for (var i = 0; i < ecLen; i++) g = polyMul(g, [1, GF_EXP[i]]);
         return g;
       }
-
       function rsEncode(data, ecLen) {
         var gen = rsGenPoly(ecLen);
         var res = data.slice();
@@ -695,7 +729,6 @@
         return res.slice(data.length);
       }
 
-      /* Version specs for ECC L: [version, size, totalDataBytes, ecBytesPerBlock, alignCoords] */
       var SPECS = [
         { v: 1, sz: 21, dc: 19,  ec: 7,  al: [] },
         { v: 2, sz: 25, dc: 34,  ec: 10, al: [6, 18] },
@@ -728,7 +761,7 @@
         function pushBits(val, len) {
           for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
         }
-        pushBits(4, 4); /* Byte mode */
+        pushBits(4, 4);
         pushBits(bytes.length, 8);
         for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
         var maxBits = spec.dc * 8;
@@ -766,13 +799,11 @@
           m[r] = new Array(n).fill(0);
           res[r] = new Array(n).fill(false);
         }
-
         function setMod(r, c, v, isRes) {
           if (r < 0 || r >= n || c < 0 || c >= n) return;
           m[r][c] = v ? 1 : 0;
           if (isRes) res[r][c] = true;
         }
-
         function finder(r0, c0) {
           for (var dr = -1; dr <= 7; dr++) {
             for (var dc = -1; dc <= 7; dc++) {
@@ -807,7 +838,6 @@
           }
         }
 
-        /* Reserve format info areas */
         for (var f = 0; f < 9; f++) {
           if (f !== 6) { res[8][f] = true; res[f][8] = true; }
         }
@@ -816,7 +846,6 @@
           res[n - 1 - f][8] = true;
         }
 
-        /* Place data bits */
         var bitIdx = 0;
         var totalBits = codewords.length * 8;
         var dir = -1;
@@ -832,7 +861,6 @@
                 bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
                 bitIdx++;
               }
-              /* Mask 0: (row + col) % 2 === 0 */
               if ((row + cc) % 2 === 0) bit ^= 1;
               m[row][cc] = bit;
             }
@@ -840,7 +868,6 @@
           dir = -dir;
         }
 
-        /* Format info for ECC L (01) + Mask 0 (000) -> 0x77c4 */
         var fmt = 0x77c4;
         var coords1 = [
           [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
@@ -883,7 +910,7 @@
     })();
 
     (function () {
-      var STORAGE_KEY = "courtled_scrimmage_v9";
+      var STORAGE_KEY = "courtled_scrimmage_v10";
       var params = new URLSearchParams(window.location.search);
       var urlRole = params.get("role");
       var urlRoom = params.get("room");
@@ -893,7 +920,7 @@
         room: urlRoom ? urlRoom.toUpperCase() : "",
         dbUrl: "",
         format: "quarters",
-        homeName: "LAUREL EXPRESS",
+        homeName: "HOME",
         awayName: "VISITOR"
       };
 
@@ -935,6 +962,20 @@
         possession: "home",
         buzzerSeq: 0
       };
+
+      function pulseTouchFeedback(el) {
+        if (!el) return;
+        el.classList.add("pressed");
+        setTimeout(function () { el.classList.remove("pressed"); }, 140);
+        try {
+          if (navigator.vibrate) navigator.vibrate(18);
+        } catch (e) {}
+      }
+
+      document.getElementById("remoteShell").addEventListener("pointerdown", function (e) {
+        var target = e.target.closest("button, .remote-poss-arrow");
+        if (target) pulseTouchFeedback(target);
+      }, { passive: true });
 
       function getRemoteUrl() {
         return window.location.origin + window.location.pathname +
@@ -984,7 +1025,6 @@
           var now = ctx.currentTime;
           var duration = 2.0;
 
-          /* Arena-style horn: detuned low sawtooths + harmonic rasp + vibrato + soft saturation */
           var filter = ctx.createBiquadFilter();
           filter.type = "bandpass";
           filter.frequency.setValueAtTime(520, now);
@@ -1013,7 +1053,6 @@
           lfoGain.gain.setValueAtTime(2.5, now);
           lfo.connect(lfoGain);
 
-          var oscs = [];
           for (var i = 0; i < freqs.length; i++) {
             var o = ctx.createOscillator();
             o.type = (i === 2) ? "square" : "sawtooth";
@@ -1022,7 +1061,6 @@
             o.connect(shaper);
             o.start(now);
             o.stop(now + duration);
-            oscs.push(o);
           }
 
           shaper.connect(filter);
@@ -1181,8 +1219,9 @@
         document.getElementById("clockStateLabel").textContent = state.clockRunning ? "RUNNING - TAP TO PAUSE" : "PAUSED - TAP TO START";
         document.getElementById("roomBadge").textContent = cfg.room;
 
-        var arrowEl = document.getElementById("possArrowBig");
-        arrowEl.innerHTML = state.possession === "away" ? "&#9654;" : "&#9664;";
+        var arrowHtml = state.possession === "away" ? "&#9654;" : "&#9664;";
+        document.getElementById("possArrowBig").innerHTML = arrowHtml;
+        document.getElementById("remotePossArrow").innerHTML = arrowHtml;
 
         document.getElementById("remoteHomeName").textContent = cfg.homeName;
         document.getElementById("remoteAwayName").textContent = cfg.awayName;
@@ -1196,7 +1235,6 @@
         rClock.textContent = clkStr;
         rClock.className = "remote-clock" + (state.clockRunning ? " running" : "");
         document.getElementById("remoteClockBtn").textContent = state.clockRunning ? "Pause Clock" : "Start Clock";
-        document.getElementById("remotePossText").textContent = "POSS: " + (state.possession === "away" ? "AWAY" : "HOME");
       }
 
       function applyRemoteState(incoming) {
