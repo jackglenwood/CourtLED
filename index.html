@@ -24,8 +24,6 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     html, body {
@@ -37,6 +35,8 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .hidden { display: none !important; }
@@ -48,8 +48,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
-      user-select: text;
-      -webkit-user-select: text;
+    }
+    input, select, textarea {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default;
+      touch-action: manipulation;
     }
     button {
       cursor: pointer;
@@ -491,7 +495,7 @@
 
       <div class="field-stack">
         <label for="setupDbUrl">Sync Database URL (optional - Firebase RTDB)</label>
-        <input id="setupDbUrl" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+        <input id="setupDbUrl" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://YOUR-PROJECT.firebaseio.com" />
       </div>
 
       <div style="margin-top:16px;">
@@ -680,7 +684,7 @@
       </div>
       <div class="field-row">
         <label for="dbUrlInput">Sync URL</label>
-        <input id="dbUrlInput" type="text" placeholder="https://YOUR-PROJECT.firebaseio.com" />
+        <input id="dbUrlInput" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://YOUR-PROJECT.firebaseio.com" />
       </div>
       <div class="btn-row" style="margin-top:8px;">
         <button type="button" class="ok" onclick="saveSettings()">Save</button>
@@ -1476,3 +1480,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
