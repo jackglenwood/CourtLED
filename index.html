@@ -321,7 +321,7 @@
       width: 100%;
       height: 100dvh;
       height: 100vh;
-      overflow-y: auto;
+      overflow: hidden;
       padding: 10px 10px calc(62px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
@@ -390,6 +390,25 @@
     .remote-clock-card { flex: 0 0 auto; }
     .remote-full-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .remote-full-btns button { padding: 12px 8px; font-size: 13px; }
+    .remote-full-btns button.span-2 { grid-column: 1 / -1; }
+
+    .remote-clock-hero {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 76px;
+      font-size: clamp(24px, 6.5vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .remote-clock-hero.running {
+      background: var(--ok);
+      color: #fff;
+    }
 
     /* Compact Floating Corner Controls */
     .corner-bar {
@@ -591,16 +610,17 @@
     </div>
 
     <div class="remote-card remote-clock-card">
-      <h3>Clock &amp; Game</h3>
+      <h3>Game Controls</h3>
       <div class="remote-full-btns">
-        <button type="button" class="primary" id="remoteClockBtn" onclick="toggleClock()">Start Clock</button>
-        <button type="button" class="danger" onclick="triggerRemoteBuzzer()">Buzzer</button>
         <button type="button" onclick="cycleSegment()">Next Qtr / Half</button>
         <button type="button" onclick="togglePoss()">Flip Possession</button>
         <button type="button" onclick="undoLast()">Undo</button>
         <button type="button" onclick="toggleDrawer('controlsDrawer')">Clock &amp; Format</button>
+        <button type="button" class="danger span-2" onclick="triggerRemoteBuzzer()">Buzzer</button>
       </div>
     </div>
+
+    <button type="button" class="primary remote-clock-hero" id="remoteClockBtn" onclick="toggleClock()">Start Clock</button>
   </div>
 
   <!-- Compact Floating Corner Controls -->
@@ -1293,7 +1313,10 @@
         var rClock = document.getElementById("remoteClock");
         rClock.textContent = clkStr;
         rClock.className = "remote-clock" + (state.clockRunning ? " running" : "");
-        document.getElementById("remoteClockBtn").textContent = state.clockRunning ? "Pause Clock" : "Start Clock";
+
+        var rClockBtn = document.getElementById("remoteClockBtn");
+        rClockBtn.textContent = state.clockRunning ? "Pause Clock" : "Start Clock";
+        rClockBtn.className = "primary remote-clock-hero" + (state.clockRunning ? " running" : "");
       }
 
       function applyRemoteState(incoming) {
