@@ -1108,6 +1108,29 @@
         }
       }
 
+      function pullFromCloud() {
+        if (!cfg.dbUrl) return;
+        var base = cfg.dbUrl.replace(/\/+$/, "");
+        var url = base + "/rooms/" + encodeURIComponent(cfg.room) + ".json";
+        fetch(url).then(function (r) {
+          var badge = document.getElementById("syncBadge");
+          if (!r.ok) {
+            badge.textContent = "ERR " + r.status;
+            badge.className = "status-pill";
+            return null;
+          }
+          badge.textContent = "SYNCED";
+          badge.className = "status-pill ok";
+          return r.json();
+        }).then(function (data) {
+          if (data) applyRemoteState(data);
+        }).catch(function () {
+          var badge = document.getElementById("syncBadge");
+          badge.textContent = "OFFLINE";
+          badge.className = "status-pill";
+        });
+      }
+
       window.selectSetupRole = function (r) {
         selectedSetupRole = r;
         document.getElementById("pickDisplay").className = "role-card" + (r === "display" ? " selected" : "");
@@ -1174,7 +1197,11 @@
         document.getElementById("awayNameInput").value = cfg.awayName;
 
         render();
-        if (cfg.role === "display") pushState();
+        if (cfg.role === "display") {
+          pushState();
+        } else {
+          pullFromCloud();
+        }
       };
 
       window.toggleDrawer = function (id) {
@@ -1267,8 +1294,9 @@
       }
 
       function pushState() {
-        state.seq += 1;
-        state.lastTick = Date.now();
+        var now = Date.now();
+        state.seq = Math.max(now, state.seq + 1);
+        state.lastTick = now;
         render();
         if (channel) channel.postMessage({ type: "state", state: cloneState() });
 
@@ -1281,7 +1309,7 @@
             body: JSON.stringify(state)
           }).then(function (res) {
             var badge = document.getElementById("syncBadge");
-            badge.textContent = res.ok ? "SYNCED" : "ERR";
+            badge.textContent = res.ok ? "SYNCED" : ("ERR " + res.status);
             badge.className = "status-pill" + (res.ok ? " ok" : "");
           }).catch(function () {
             var badge = document.getElementById("syncBadge");
@@ -1467,17 +1495,7 @@
         }
       }, 100);
 
-      setInterval(function () {
-        if (!cfg.dbUrl) return;
-        var base = cfg.dbUrl.replace(/\/+$/, "");
-        var url = base + "/rooms/" + encodeURIComponent(cfg.room) + ".json";
-        fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-          var badge = document.getElementById("syncBadge");
-          badge.textContent = "SYNCED";
-          badge.className = "status-pill ok";
-          if (data) applyRemoteState(data);
-        }).catch(function () {});
-      }, 600);
+      setInterval(pullFromCloud, 600);
 
       if (urlRole === "remote" && urlRoom) {
         selectedSetupRole = "remote";
@@ -1491,4 +1509,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
