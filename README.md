@@ -75,4 +75,3 @@ CourtLED works out of the box with a free **Firebase Spark** plan (no credit car
     }
   }
 }
-
