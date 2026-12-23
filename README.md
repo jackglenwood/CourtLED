@@ -2,7 +2,7 @@
 
 A lightweight, single-file basketball scrimmage scoreboard designed for a tablet **Display** (like an iPad) paired with a phone **Remote** controller. Hosted on GitHub Pages with optional real-time sync via Firebase Realtime Database.
 
-**Live App:** https://jackglenwood.github.io/CourtLED
+**Live App:** [https://jackglenwood.github.io/CourtLED](https://jackglenwood.github.io/CourtLED)
 
 ---
 
@@ -33,7 +33,7 @@ A lightweight, single-file basketball scrimmage scoreboard designed for a tablet
 5. On a phone, scan the **QR code** (or select **Remote** and enter the room code). The phone will open directly in Remote mode and display `SYNCED` when connected.
 
 ### Add to Home Screen (iOS / iPadOS)
-1. Open `https://jackglenwood.github.io/CourtLED` in Safari.
+1. Open `[https://jackglenwood.github.io/CourtLED](https://jackglenwood.github.io/CourtLED)` in Safari.
 2. Tap **Share** → **Add to Home Screen**.
 
 ---
@@ -45,7 +45,7 @@ CourtLED works out of the box with a free **Firebase Spark** plan (no credit car
 1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a project (Google Analytics can be disabled).
 2. Navigate to **Build → Realtime Database → Create Database**.
 3. Choose your region (e.g., `us-central1`) and start in **locked mode**.
-4. Copy the root database URL shown at the top of the **Data** tab (e.g., `https://your-project-default-rtdb.firebaseio.com` or `https://your-project-default-rtdb.region.firebasedatabase.app`).
+4. Copy the root database URL shown at the top of the **Data** tab (e.g., `[https://your-project-default-rtdb.firebaseio.com](https://your-project-default-rtdb.firebaseio.com)` or `[https://your-project-default-rtdb.region.firebasedatabase.app](https://your-project-default-rtdb.region.firebasedatabase.app)`).
 5. Open the **Rules** tab and publish these locked-down validation rules:
 
 ```json
@@ -75,3 +75,21 @@ CourtLED works out of the box with a free **Firebase Spark** plan (no credit car
     }
   }
 }
+```
+
+> **Note:** If you want to type custom room codes without a hyphen, change the regex in `.read` and `.write` to `/^[A-Z0-9-]{4,9}$/`.
+
+---
+
+## Files
+
+- `index.html` — Complete scoreboard app (HTML, CSS, inline QR generator, Web Audio buzzer, and Firebase sync).
+- `icon.png` — Full-bleed `apple-touch-icon` for iOS/iPadOS Home Screen bookmarks.
+
+---
+
+## Troubleshooting
+
+- **`ERR 404` on sync badge:** Double-check that your Sync URL matches the exact root URL in Firebase (**Realtime Database → Data** tab), including `-default-rtdb` and the right domain (`.firebaseio.com` vs `.firebasedatabase.app`), with no trailing `/rooms` or `/.json`.
+- **`LOCAL` on phone:** Re-scan the QR code from the Display screen *after* entering your Firebase URL on the Display, or enter the URL manually in **Setup**.
+- **Old Home Screen icon showing:** Delete the Home Screen bookmark, wait a minute after pushing `icon.png` changes, reload in Safari, and re-add to Home Screen.
